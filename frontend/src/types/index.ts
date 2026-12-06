@@ -38,6 +38,8 @@ export interface Complaint {
   citizen_phone: string;
   category: string;
   description: string;
+  original_language?: string | null;
+  original_description?: string | null;
   village_name: string;
   ward_number: string;
   address: string;
@@ -113,4 +115,41 @@ export interface WhatsAppSimResponse {
   collected_data: Record<string, any>;
   complaint_created: boolean;
   tracking_id?: string | null;
+  language?: string;
+  transcript?: string | null;
+  english_translation?: string | null;
+  interactive_options?: { id: string; title: string; kind?: string }[] | null;
+  allow_location_share?: boolean;
+}
+
+export interface DuplicateComplaintMatch {
+  complaint_id: string;
+  tracking_id: string;
+  category: string;
+  description: string;
+  original_description?: string | null;
+  original_language?: string | null;
+  reported_location: string;
+  village_name: string;
+  ward_number: string;
+  address: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  status: ComplaintStatus | string;
+  priority: ComplaintPriority | string;
+  created_at: string;
+  similarity_score: number;
+  distance_in_metres?: number | null;
+  category_match_type: 'exact' | 'related';
+  combined_score: number;
+}
+
+export interface DuplicateCheckResponse {
+  duplicate_found: boolean;
+  matching_complaints: DuplicateComplaintMatch[];
+  similarity_score: number;
+  distance_in_metres?: number | null;
+  recommendation: string;
+  message: string;
+  thresholds_used?: Record<string, any>;
 }

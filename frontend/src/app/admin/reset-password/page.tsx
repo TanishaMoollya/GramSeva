@@ -5,9 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Lock, Eye, EyeOff, ShieldCheck, CheckCircle2, AlertCircle, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { executePasswordReset } from '@/lib/api';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 function ResetPasswordContent() {
   const router = useRouter();
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
 
@@ -65,10 +67,10 @@ function ResetPasswordContent() {
             <Lock className="w-7 h-7" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Create New Password
+            {t('rpTitle')}
           </h1>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Choose a strong, unique administrative password to secure your GramSeva account.
+            {t('rpSub')}
           </p>
         </div>
 
@@ -84,15 +86,15 @@ function ResetPasswordContent() {
             <div className="w-14 h-14 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-center text-emerald-600 mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h2 className="text-xl font-bold text-slate-900">Password Updated Successfully</h2>
+            <h2 className="text-xl font-bold text-slate-900">{t('rpSuccessTitle')}</h2>
             <p className="text-xs text-slate-600">
-              Your new password is now active. Redirecting you to the Administrator Portal login...
+              {t('rpSuccessDesc')}
             </p>
             <Link
               href="/admin/login"
               className="w-full bg-gov-primary hover:bg-blue-900 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm mt-4"
             >
-              <span>Sign In with New Password</span>
+              <span>{t('rpSignInNew')}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -100,7 +102,7 @@ function ResetPasswordContent() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                New Password
+                {t('rpNewPwd')}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -125,7 +127,7 @@ function ResetPasswordContent() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Confirm New Password
+                {t('rpConfirmPwd')}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -142,7 +144,7 @@ function ResetPasswordContent() {
 
             {/* Complexity Requirements Checklist */}
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-[11px] text-slate-600">
-              <p className="font-semibold text-slate-700 mb-1">Security Standards:</p>
+              <p className="font-semibold text-slate-700 mb-1">{t('rpSecStandards')}</p>
               <div className="grid grid-cols-2 gap-1">
                 <div className={`flex items-center gap-1.5 ${hasMinLength ? 'text-emerald-700 font-semibold' : 'text-slate-400'}`}>
                   <Check className="w-3.5 h-3.5" />
@@ -177,7 +179,7 @@ function ResetPasswordContent() {
               ) : (
                 <>
                   <ShieldCheck className="w-4 h-4 text-amber-400" />
-                  <span>Confirm and Set Password</span>
+                  <span>{t('rpConfirmBtn')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -189,7 +191,7 @@ function ResetPasswordContent() {
                 className="text-xs text-slate-500 hover:text-slate-800 font-semibold inline-flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Return to Login</span>
+                <span>{t('vlReturnLogin')}</span>
               </Link>
             </div>
           </form>

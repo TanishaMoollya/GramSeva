@@ -4,8 +4,10 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Mail, ArrowLeft, ArrowRight, ShieldCheck, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
 import { requestPasswordReset } from '@/lib/api';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function ForgotPasswordPage() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -38,10 +40,10 @@ export default function ForgotPasswordPage() {
             <Mail className="w-7 h-7" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Reset Password
+            {t('fpTitle')}
           </h1>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Enter your official administrative email address. We will send a secure 15-minute recovery link.
+            {t('fpSub')}
           </p>
         </div>
 
@@ -57,7 +59,7 @@ export default function ForgotPasswordPage() {
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-2 text-left">
               <div className="flex items-center gap-2 font-bold text-emerald-800 text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Reset Instructions Dispatched</span>
+                <span>{t('fpSentTitle')}</span>
               </div>
               <p className="leading-relaxed">
                 If an active administrator account is registered under <strong>{email}</strong>, a password reset email has been sent. Please check your inbox and spam folder.
@@ -87,14 +89,14 @@ export default function ForgotPasswordPage() {
               className="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm mt-4"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Return to Login</span>
+              <span>{t('vlReturnLogin')}</span>
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Registered Official Email
+                {t('fpEmailLabel')}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -119,7 +121,7 @@ export default function ForgotPasswordPage() {
               ) : (
                 <>
                   <ShieldCheck className="w-4 h-4 text-amber-400" />
-                  <span>Send Password Reset Link</span>
+                  <span>{t('fpSendBtn')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -131,7 +133,7 @@ export default function ForgotPasswordPage() {
                 className="text-xs text-slate-500 hover:text-slate-800 font-semibold inline-flex items-center gap-1.5 transition"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to Admin Sign In</span>
+                <span>{t('fpBackSignIn')}</span>
               </Link>
             </div>
           </form>

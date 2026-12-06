@@ -5,10 +5,12 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Building2, CheckCircle2, AlertCircle, ArrowRight, ShieldCheck, Mail } from 'lucide-react';
 import { verifyOfficerEmail } from '@/lib/api';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 function VerifyOfficerContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { t } = useLanguage();
   const token = searchParams.get('token');
 
   const [loading, setLoading] = useState(true);
@@ -46,16 +48,16 @@ function VerifyOfficerContent() {
         </div>
 
         <h1 className="text-xl font-extrabold text-slate-900 tracking-tight mb-2">
-          Department Officer Verification
+          {t('voTitle')}
         </h1>
         <p className="text-xs text-slate-500 font-medium mb-6">
-          Karnataka Praja Seve &bull; GramSeva Governance System
+          {t('voSub')}
         </p>
 
         {loading && (
           <div className="py-8 space-y-4">
             <div className="w-10 h-10 border-4 border-gov-primary border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-sm font-semibold text-slate-700">Verifying official email link...</p>
+            <p className="text-sm font-semibold text-slate-700">{t('voVerifying')}</p>
           </div>
         )}
 
@@ -68,11 +70,10 @@ function VerifyOfficerContent() {
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-left space-y-2">
               <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
                 <ShieldCheck className="w-4 h-4" />
-                <span>Official Email Verified</span>
+                <span>{t('voSuccessBadge')}</span>
               </div>
               <p className="text-xs text-emerald-700 leading-relaxed">
-                Your email address has been verified. Your registration has been submitted to the{' '}
-                <b>Main Admin (Panchayat Officer)</b> for departmental authorization.
+                {t('voSuccessDesc')}
               </p>
               {officerDetails && (
                 <div className="pt-2 border-t border-emerald-200/60 text-[11px] text-emerald-800 space-y-0.5">
@@ -92,7 +93,7 @@ function VerifyOfficerContent() {
               href="/admin/login"
               className="w-full bg-gov-primary hover:bg-blue-900 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm"
             >
-              <span>Go to Department Officer Login</span>
+              <span>{t('voGoLogin')}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -105,14 +106,14 @@ function VerifyOfficerContent() {
             </div>
 
             <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-xs text-red-700 leading-relaxed text-left">
-              <b>Verification Error:</b> {errorMsg}
+              <b>{t('verifyFailedTitle')}:</b> {errorMsg}
             </div>
 
             <Link
               href="/admin/login"
               className="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm"
             >
-              <span>Return to Login Portal</span>
+              <span>{t('voReturnLogin')}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

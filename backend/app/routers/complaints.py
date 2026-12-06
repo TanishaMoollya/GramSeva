@@ -11,19 +11,65 @@ from backend.app.models.complaint import (
     StatusUpdateRequest,
     AssignmentRequest,
     AIOverrideRequest,
-    AttachmentItem
+    AttachmentItem,
+    DuplicateCheckRequest,
+    DuplicateCheckResponse,
 )
 from backend.app.services.complaint_service import complaint_service
+from backend.app.services.duplicate_service import duplicate_service
 
 router = APIRouter(prefix="/api/complaints", tags=["Complaints"])
 
 
+@router.post("/check-duplicate", response_model=DuplicateCheckResponse)
+def check_duplicate_complaint(req: DuplicateCheckRequest):
+    """
+    Checks for potential duplicate active grievances before creating a new complaint.
+    Uses category matching, TF-IDF cosine text similarity, and Haversine distance.
+    Never exposes citizen PII (name/phone) in matches.
+    """
+    return duplicate_service.check_duplicate(
+        category=req.category,
+        description=req.description,
+        original_description=req.original_description,
+        latitude=req.latitude,
+        longitude=req.longitude,
+        village_name=req.village_name,
+        ward_number=req.ward_number,
+        address=req.address,
+        pincode=req.pincode,
+        exclude_tracking_id=req.exclude_tracking_id,
+    )
+
+
 @router.post("", response_model=ComplaintResponse, status_code=status.HTTP_201_CREATED)
-async def submit_complaint(complaint: ComplaintCreate):
+async def submit_complaint(
+    complaint: ComplaintCreate,
+    check_duplicate: bool = Query(False, description="Optionally enforce duplicate check during direct API submission"),
+):
     """
     Submit a citizen grievance via Web portal.
     Triggers Google Gemini AI classification and saves to Supabase.
+    If check_duplicate=true and confirm_not_duplicate=false, returns HTTP 409 with potential matches.
     """
+    if check_duplicate and not complaint.confirm_not_duplicate:
+        dup_result = duplicate_service.check_duplicate(
+            category=complaint.category,
+            description=complaint.description,
+            original_description=complaint.original_description,
+            latitude=complaint.latitude,
+            longitude=complaint.longitude,
+            village_name=complaint.village_name,
+            ward_number=complaint.ward_number,
+            address=complaint.address,
+            pincode=complaint.pincode,
+        )
+        if dup_result.get("duplicate_found"):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=dup_result,
+            )
+
     try:
         created = await complaint_service.create_complaint(complaint)
         return created
@@ -85,6 +131,45 @@ def track_complaint(
         return complaint
     except ValueError as ve:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
+
+
+@router.get("/{complaint_id}/duplicate-check", response_model=DuplicateCheckResponse)
+def check_existing_complaint_duplicate(
+    complaint_id: str,
+    current_admin: Optional[Dict[str, Any]] = Depends(get_optional_admin),
+):
+    """
+    Admin & Department Officer action: Check whether an existing submitted complaint
+    is a potential duplicate of another active complaint or a new separate issue.
+    Excludes the complaint itself from matches.
+    """
+    comp = complaint_service.get_complaint_by_id(complaint_id)
+    if not comp:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Complaint not found with ID {complaint_id}"
+        )
+
+    if current_admin and current_admin.get("role") == "department_officer":
+        officer_dept = current_admin.get("department_name")
+        if officer_dept and comp.assigned_department_name and comp.assigned_department_name != officer_dept:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Access denied: This grievance belongs to the {comp.assigned_department_name} department."
+            )
+
+    return duplicate_service.check_duplicate(
+        category=comp.category,
+        description=comp.description,
+        original_description=comp.original_description,
+        latitude=comp.latitude,
+        longitude=comp.longitude,
+        village_name=comp.village_name,
+        ward_number=comp.ward_number,
+        address=comp.address,
+        pincode=comp.pincode,
+        exclude_tracking_id=comp.tracking_id,
+    )
 
 
 @router.get("/{complaint_id}", response_model=ComplaintResponse)

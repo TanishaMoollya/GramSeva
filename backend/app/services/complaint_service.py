@@ -100,6 +100,23 @@ def _hydrate_complaint(record: Dict[str, Any]) -> ComplaintResponse:
             clean_addr = remaining_addr if remaining_addr else raw_addr
 
     rec_copy = dict(record)
+    raw_desc = str(rec_copy.get("description") or "")
+    orig_lang = rec_copy.get("original_language")
+    orig_desc = rec_copy.get("original_description")
+
+    # Parse preserved bilingual text marker: "<english>\n\n[Original (KN)]: <original>"
+    orig_match = re.search(r"\n\n\[Original \((EN|KN)\)\]:\s*(.+)$", raw_desc, re.DOTALL)
+    if orig_match:
+        parsed_lang, parsed_orig = orig_match.groups()
+        orig_lang = orig_lang or parsed_lang.lower()
+        orig_desc = orig_desc or parsed_orig.strip()
+        rec_copy["description"] = raw_desc[:orig_match.start()].strip()
+    elif not orig_lang and any("\u0C80" <= ch <= "\u0CFF" for ch in raw_desc):
+        orig_lang = "kn"
+        orig_desc = orig_desc or raw_desc
+
+    rec_copy["original_language"] = orig_lang
+    rec_copy["original_description"] = orig_desc
     rec_copy["district"] = district
     rec_copy["taluk"] = taluk
     rec_copy["pincode"] = pincode
@@ -126,8 +143,23 @@ class ComplaintService:
         complaint_id = str(uuid.uuid4())
         now_iso = datetime.utcnow().isoformat()
 
-        # Run AI Classification
+        # Run AI Classification (also translates Kannada complaints while preserving original)
         ai_res = await classify_complaint_ai(data.description, data.category)
+
+        orig_lang = data.original_language or ai_res.get("detected_language") or (
+            "kn" if any("\u0C80" <= ch <= "\u0CFF" for ch in data.description) else "en"
+        )
+        orig_desc = data.original_description or (
+            data.description if orig_lang == "kn" else None
+        )
+        processed_desc = data.description
+        if orig_lang == "kn":
+            eng_trans = (ai_res.get("english_translation") or "").strip()
+            base_orig = (orig_desc or data.description).strip()
+            if eng_trans and eng_trans != base_orig:
+                processed_desc = f"{eng_trans}\n\n[Original (KN)]: {base_orig}"
+            elif data.description != base_orig:
+                processed_desc = f"{data.description.strip()}\n\n[Original (KN)]: {base_orig}"
 
         # Validate Priority to ensure it matches the Postgres complaint_priority enum
         valid_priorities = {"Low", "Medium", "High", "Critical"}
@@ -149,7 +181,9 @@ class ComplaintService:
             "citizen_name": data.citizen_name,
             "citizen_phone": data.citizen_phone,
             "category": data.category,
-            "description": data.description,
+            "description": processed_desc,
+            "original_language": orig_lang,
+            "original_description": orig_desc,
             "village_name": data.village_name,
             "ward_number": data.ward_number,
             "address": full_address,

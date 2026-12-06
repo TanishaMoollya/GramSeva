@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { trackComplaint } from '@/lib/api';
 import { Complaint, ComplaintStatus } from '@/types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 const STATUS_STAGES: ComplaintStatus[] = [
   'Submitted',
@@ -35,6 +36,7 @@ const STATUS_STAGES: ComplaintStatus[] = [
 function TrackComplaintContent() {
   const searchParams = useSearchParams();
   const initialId = searchParams.get('id') || '';
+  const { t, translateStatus, translateCategory, translateDepartment } = useLanguage();
 
   const [trackingId, setTrackingId] = useState(initialId);
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -84,15 +86,15 @@ function TrackComplaintContent() {
         {/* Header Breadcrumbs */}
         <div className="mb-6">
           <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
-            <Link href="/" className="hover:text-gov-primary">Home</Link>
+            <Link href="/" className="hover:text-gov-primary">{t('navHome')}</Link>
             <span>/</span>
-            <span className="text-slate-800 font-semibold">Track Complaint</span>
+            <span className="text-slate-800 font-semibold">{t('trackBreadcrumb')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Track Grievance Redressal
+            {t('trackTitle')}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Check the live execution timeline, assigned department, and resolution photo proof.
+            {t('trackSub')}
           </p>
         </div>
 
@@ -107,13 +109,13 @@ function TrackComplaintContent() {
           >
             <div className="sm:col-span-6">
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Complaint Tracking ID <span className="text-red-500">*</span>
+                {t('trackIdLabel')} <span className="text-red-500">*</span>
               </label>
               <div className="relative">
                 <input
                   type="text"
                   required
-                  placeholder="e.g. GS-2026-1001"
+                  placeholder={t('quickLookupPlaceholder')}
                   value={trackingId}
                   onChange={(e) => setTrackingId(e.target.value.toUpperCase())}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gov-primary focus:border-gov-primary outline-none font-mono uppercase tracking-wider"
@@ -123,7 +125,7 @@ function TrackComplaintContent() {
 
             <div className="sm:col-span-4">
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Registered Phone (Optional)
+                {t('trackPhoneLabel')}
               </label>
               <input
                 type="tel"
@@ -145,7 +147,7 @@ function TrackComplaintContent() {
                 ) : (
                   <>
                     <Search className="w-4 h-4" />
-                    <span>Search</span>
+                    <span>{t('trackSearchBtn')}</span>
                   </>
                 )}
               </button>
@@ -154,7 +156,7 @@ function TrackComplaintContent() {
 
           {/* Quick Demo Shortcuts */}
           <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span>Try sample complaints:</span>
+            <span>{t('trackTrySamples')}</span>
             {['GS-2026-1001', 'GS-2026-1002', 'GS-2026-1003', 'GS-2026-1006'].map((demoId) => (
               <button
                 key={demoId}
@@ -174,7 +176,7 @@ function TrackComplaintContent() {
           <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3 mb-8">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold">Grievance Not Found</p>
+              <p className="font-bold">{t('trackNotFoundTitle')}</p>
               <p className="text-xs mt-0.5">{errorMsg}</p>
             </div>
           </div>
@@ -188,7 +190,7 @@ function TrackComplaintContent() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-500">Tracking ID:</span>
+                    <span className="text-xs font-bold text-slate-500">{t('regTrackingId')}</span>
                     <h2 className="text-xl sm:text-2xl font-extrabold text-gov-primary font-mono">
                       {complaint.tracking_id}
                     </h2>
@@ -196,12 +198,12 @@ function TrackComplaintContent() {
                       via {complaint.source}
                     </span>
                   </div>
-                  <p className="text-sm font-semibold text-slate-800 mt-1">{complaint.category}</p>
+                  <p className="text-sm font-semibold text-slate-800 mt-1">{translateCategory(complaint.category)}</p>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <div className="text-right">
-                    <span className="text-[11px] text-slate-400 block font-medium">Current Status</span>
+                    <span className="text-[11px] text-slate-400 block font-medium">{t('trackCurrentStatus')}</span>
                     <span
                       className={`text-sm font-extrabold px-3 py-1 rounded-full inline-block mt-0.5 ${
                         complaint.status === 'Resolved'
@@ -215,7 +217,7 @@ function TrackComplaintContent() {
                           : 'bg-blue-100 text-blue-800 border border-blue-200'
                       }`}
                     >
-                      {complaint.status}
+                      {translateStatus(complaint.status)}
                     </span>
                   </div>
                 </div>
@@ -226,16 +228,16 @@ function TrackComplaintContent() {
                 <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 mb-6">
                   <div className="flex items-center gap-2 font-bold text-sm mb-1">
                     <XCircle className="w-5 h-5 text-red-600" />
-                    <span>Grievance Rejected by Panchayat Authorities</span>
+                    <span>{translateStatus('Rejected')}</span>
                   </div>
                   <p className="text-xs text-red-700 leading-relaxed">
-                    <b>Reason:</b> {complaint.rejection_reason || 'Outside Panchayat executive authority or invalid documentation.'}
+                    {complaint.rejection_reason || 'Outside Panchayat executive authority or invalid documentation.'}
                   </p>
                 </div>
               ) : (
                 <div className="mb-8">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">
-                    Redressal Progress Timeline
+                    {t('trackTimelineTitle')}
                   </h4>
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-4 relative">
                     {STATUS_STAGES.map((stage, idx) => {
@@ -267,7 +269,7 @@ function TrackComplaintContent() {
                               idx + 1
                             )}
                           </div>
-                          <span className="text-xs font-semibold leading-tight">{stage}</span>
+                          <span className="text-xs font-semibold leading-tight">{translateStatus(stage)}</span>
                         </div>
                       );
                     })}
@@ -278,19 +280,19 @@ function TrackComplaintContent() {
               {/* Metadata Grid with Detailed Civic Location */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                 <div>
-                  <span className="text-slate-500 block mb-0.5">Assigned Department</span>
+                  <span className="text-slate-500 block mb-0.5">{t('trackAssignedDept')}</span>
                   <span className="font-bold text-slate-800">
-                    {complaint.assigned_department_name || 'Pending Department Assignment'}
+                    {complaint.assigned_department_name ? translateDepartment(complaint.assigned_department_name) : t('trackPendingAssign')}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block mb-0.5">Assigned Field Officer</span>
+                  <span className="text-slate-500 block mb-0.5">{t('trackAssignedOfficer')}</span>
                   <span className="font-bold text-slate-800">
-                    {complaint.assigned_officer_name || 'Desk Officer'}
+                    {complaint.assigned_officer_name || t('trackDeskOfficer')}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block mb-0.5">District & Taluk</span>
+                  <span className="text-slate-500 block mb-0.5">{t('trackDistrictTaluk')}</span>
                   <span className="font-bold text-slate-800">
                     {complaint.district || 'Karnataka'}{complaint.taluk ? ` / ${complaint.taluk}` : ''}
                   </span>
@@ -313,7 +315,7 @@ function TrackComplaintContent() {
                     className="text-gov-primary hover:underline font-bold inline-flex items-center gap-1 shrink-0"
                   >
                     <Navigation className="w-3.5 h-3.5" />
-                    <span>View on Google Maps</span>
+                    <span>{t('trackViewMap')}</span>
                   </a>
                 )}
               </div>
@@ -323,14 +325,20 @@ function TrackComplaintContent() {
             <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Original Complaint Description
+                  {t('trackOrigDescTitle')}
                 </h4>
                 <p className="text-sm text-slate-800 bg-slate-50 p-4 rounded-xl border border-slate-200 leading-relaxed">
                   {complaint.description}
                 </p>
+                {complaint.original_description && complaint.original_description !== complaint.description && (
+                  <div className="mt-2 p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs">
+                    <span className="font-bold text-amber-900 block mb-0.5">{t('trackOrigMsgLabel')}</span>
+                    <p className="text-slate-800">{complaint.original_description}</p>
+                  </div>
+                )}
                 <div className="flex items-center gap-4 text-xs text-slate-500 mt-2">
-                  <span>📍 Specific Location: <b>{complaint.address}</b></span>
-                  <span>📅 Submitted: <b>{new Date(complaint.created_at).toLocaleDateString()}</b></span>
+                  <span>📍 <b>{complaint.address}</b></span>
+                  <span>📅 <b>{new Date(complaint.created_at).toLocaleDateString()}</b></span>
                 </div>
 
                 {/* Citizen Evidence Photo */}
@@ -338,7 +346,7 @@ function TrackComplaintContent() {
                   <div className="mt-4 pt-4 border-t border-slate-200">
                     <span className="text-xs font-bold text-slate-700 block mb-2 flex items-center gap-1.5">
                       <Camera className="w-4 h-4 text-gov-primary" />
-                      <span>Citizen Uploaded Photo Evidence:</span>
+                      <span>{t('trackCitizenPhoto')}</span>
                     </span>
                     <div className="rounded-xl overflow-hidden border border-slate-300 shadow-sm max-w-sm bg-slate-900 group relative">
                       <img
@@ -352,7 +360,7 @@ function TrackComplaintContent() {
                         rel="noopener noreferrer"
                         className="p-2 bg-white text-[11px] text-gov-primary font-bold hover:underline flex items-center justify-between"
                       >
-                        <span>View Original Upload</span>
+                        <span>{t('trackViewOrigUpload')}</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>
@@ -365,17 +373,17 @@ function TrackComplaintContent() {
                 <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-4">
                   <div className="flex items-center gap-2 font-bold text-sm">
                     <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                    <span>Official Resolution Confirmation</span>
+                    <span>{t('trackResolutionConfirm')}</span>
                   </div>
                   <p className="text-xs leading-relaxed text-emerald-800">
-                    <b>Resolution Remarks:</b> {complaint.resolution_remarks || 'The designated department field crew has resolved the reported civic issue.'}
+                    <b>{t('trackResolutionRemarks')}</b> {complaint.resolution_remarks || 'The designated department field crew has resolved the reported civic issue.'}
                   </p>
 
                   {/* Resolution Proof Photo */}
                   {(complaint.proof_url || complaint.attachments.some((a) => a.attachment_type === 'resolution')) && (
                     <div className="pt-2">
                       <span className="text-xs font-bold text-emerald-900 block mb-2">
-                        Official Resolution Proof Photo (Verified):
+                        {t('trackResolutionProof')}
                       </span>
                       <div className="flex gap-4">
                         <div className="rounded-xl overflow-hidden border border-emerald-300 shadow-sm max-w-xs bg-slate-900">
@@ -385,14 +393,14 @@ function TrackComplaintContent() {
                             className="w-full h-48 object-cover"
                           />
                           <div className="p-2 bg-white text-[11px] text-slate-600 flex items-center justify-between">
-                            <span className="font-semibold text-emerald-800">Field Work Completed</span>
+                            <span className="font-semibold text-emerald-800">{t('trackWorkCompleted')}</span>
                             <a
                               href={complaint.proof_url || complaint.attachments.find((a) => a.attachment_type === 'resolution')?.file_url}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-emerald-700 hover:underline font-bold inline-flex items-center gap-1"
                             >
-                              <span>View Full Proof</span>
+                              <span>{t('trackViewFullProof')}</span>
                               <ExternalLink className="w-3 h-3" />
                             </a>
                           </div>
@@ -406,7 +414,7 @@ function TrackComplaintContent() {
               {/* Chronological Status Audit Log */}
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">
-                  Official Status History & Officer Remarks
+                  {t('trackHistoryTitle')}
                 </h4>
                 <div className="space-y-3 relative before:absolute before:inset-0 before:left-3 before:w-0.5 before:bg-slate-200">
                   {complaint.status_history.map((hist, i) => (
@@ -414,7 +422,7 @@ function TrackComplaintContent() {
                       <div className="absolute left-1.5 top-1.5 w-3.5 h-3.5 rounded-full bg-gov-primary border-2 border-white ring-2 ring-blue-100" />
                       <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs w-full">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-bold text-slate-800">{hist.new_status}</span>
+                          <span className="font-bold text-slate-800">{translateStatus(hist.new_status)}</span>
                           <span className="text-[11px] text-slate-500">
                             {new Date(hist.created_at).toLocaleString()}
                           </span>
@@ -422,7 +430,7 @@ function TrackComplaintContent() {
                         {hist.remarks && <p className="text-slate-600 mb-1">{hist.remarks}</p>}
                         {hist.updated_by_name && (
                           <span className="text-[10px] text-slate-400 block">
-                            Logged by: {hist.updated_by_name}
+                            {t('trackLoggedBy')} {hist.updated_by_name}
                           </span>
                         )}
                       </div>

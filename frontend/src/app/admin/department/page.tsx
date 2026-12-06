@@ -29,6 +29,7 @@ import {
   X
 } from 'lucide-react';
 import ImageUpload from '@/components/ImageUpload';
+import AdminDuplicateCheckPanel from '@/components/AdminDuplicateCheckPanel';
 import {
   fetchComplaints,
   updateComplaintStatus,
@@ -36,9 +37,11 @@ import {
   fetchDepartments
 } from '@/lib/api';
 import { Complaint, ComplaintStatus, Department } from '@/types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function DepartmentOfficerDashboardPage() {
   const router = useRouter();
+  const { lang, t, translateStatus, translateCategory, translatePriority, translateDepartment } = useLanguage();
 
   // Authentication & Officer Profile
   const [officerUser, setOfficerUser] = useState<any>(null);
@@ -187,11 +190,11 @@ export default function DepartmentOfficerDashboardPage() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-sm tracking-wide">
-                  GramSeva Departmental Redressal
+                  {t('deptDashTitle')}
                 </span>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  {officerUser?.department_name || 'Department Officer'} [{officerUser?.department_code || 'DEPT'}]
+                  {translateDepartment(officerUser?.department_name || 'Department Officer')} [{officerUser?.department_code || 'DEPT'}]
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
@@ -213,7 +216,7 @@ export default function DepartmentOfficerDashboardPage() {
               className="flex items-center gap-1.5 bg-red-600/20 hover:bg-red-600/40 text-red-300 text-xs font-bold px-3 py-2 rounded-xl border border-red-500/30 transition"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
+              <span className="hidden sm:inline">{t('adminSignOut')}</span>
             </button>
           </div>
         </div>
@@ -228,7 +231,7 @@ export default function DepartmentOfficerDashboardPage() {
               <span>Department Jurisdiction &bull; Code: {officerUser?.department_code}</span>
             </div>
             <h2 className="text-2xl font-black tracking-tight">
-              {officerUser?.department_name} Departmental Dashboard
+              {translateDepartment(officerUser?.department_name || '')} — {t('deptJurisdictionTitle')}
             </h2>
             <p className="text-xs text-blue-200 mt-1 max-w-xl">
               Strict access control active: Viewing and resolving grievances assigned specifically to the {officerUser?.department_name} jurisdiction.
@@ -247,7 +250,7 @@ export default function DepartmentOfficerDashboardPage() {
         {/* Metrics Row */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-            <span className="text-xs font-bold text-slate-500">Total Grievances</span>
+            <span className="text-xs font-bold text-slate-500">{t('adminTotalGrievances')}</span>
             <div className="mt-2 flex items-baseline justify-between">
               <span className="text-2xl font-extrabold text-slate-900">{totalCount}</span>
               <FileText className="w-4 h-4 text-slate-400" />
@@ -255,7 +258,7 @@ export default function DepartmentOfficerDashboardPage() {
           </div>
 
           <div className="bg-white rounded-2xl p-4 border border-blue-200 shadow-sm">
-            <span className="text-xs font-bold text-blue-700">Pending / New</span>
+            <span className="text-xs font-bold text-blue-700">{t('deptPendingNew')}</span>
             <div className="mt-2 flex items-baseline justify-between">
               <span className="text-2xl font-extrabold text-blue-600">{pendingCount}</span>
               <Clock className="w-4 h-4 text-blue-500" />
@@ -263,7 +266,7 @@ export default function DepartmentOfficerDashboardPage() {
           </div>
 
           <div className="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
-            <span className="text-xs font-bold text-amber-700">In Progress</span>
+            <span className="text-xs font-bold text-amber-700">{t('adminInProgress')}</span>
             <div className="mt-2 flex items-baseline justify-between">
               <span className="text-2xl font-extrabold text-amber-600">{inProgressCount}</span>
               <Clock className="w-4 h-4 text-amber-500" />
@@ -271,7 +274,7 @@ export default function DepartmentOfficerDashboardPage() {
           </div>
 
           <div className="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
-            <span className="text-xs font-bold text-emerald-700">Resolved</span>
+            <span className="text-xs font-bold text-emerald-700">{t('adminResolved')}</span>
             <div className="mt-2 flex items-baseline justify-between">
               <span className="text-2xl font-extrabold text-emerald-600">{resolvedCount}</span>
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -307,7 +310,7 @@ export default function DepartmentOfficerDashboardPage() {
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    {st === 'Submitted' ? 'Pending' : st}
+                    {translateStatus(st)}
                   </button>
                 ))}
               </div>
@@ -368,7 +371,7 @@ export default function DepartmentOfficerDashboardPage() {
                         </td>
                         <td className="py-3.5 px-4 max-w-xs">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-slate-800 block">{c.category}</span>
+                            <span className="font-semibold text-slate-800 block">{translateCategory(c.category)}</span>
                             {c.image_url && (
                               <span title="Photo evidence attached" className="text-gov-primary bg-blue-50 p-0.5 rounded">
                                 <Camera className="w-3 h-3" />
@@ -389,7 +392,7 @@ export default function DepartmentOfficerDashboardPage() {
                                 : 'bg-slate-100 text-slate-700'
                             }`}
                           >
-                            {c.priority}
+                            {translatePriority(c.priority)}
                           </span>
                         </td>
                         <td className="py-3.5 px-4">
@@ -398,7 +401,7 @@ export default function DepartmentOfficerDashboardPage() {
                               statusColors[c.status] || 'bg-slate-100 text-slate-700'
                             }`}
                           >
-                            {c.status}
+                            {translateStatus(c.status)}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-[11px] text-slate-500">
@@ -409,7 +412,7 @@ export default function DepartmentOfficerDashboardPage() {
                             onClick={() => openComplaintDrawer(c)}
                             className="bg-gov-primary hover:bg-blue-900 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1 shadow-sm"
                           >
-                            <span>Resolve</span>
+                            <span>{t('deptResolveBtn')}</span>
                             <ChevronRight className="w-3.5 h-3.5" />
                           </button>
                         </td>
@@ -507,11 +510,17 @@ export default function DepartmentOfficerDashboardPage() {
                 {/* Grievance Description */}
                 <div className="pt-2 border-t border-slate-200 text-xs">
                   <span className="text-[10px] text-slate-400 font-bold uppercase block mb-1">
-                    Grievance Description
+                    {t('trackOrigDescTitle')}
                   </span>
                   <p className="text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-200">
                     {activeComplaint.description}
                   </p>
+                  {activeComplaint.original_description && activeComplaint.original_description !== activeComplaint.description && (
+                    <div className="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px]">
+                      <span className="font-bold text-amber-900 block mb-0.5">{t('trackOrigMsgLabel')}</span>
+                      <p className="text-slate-800">{activeComplaint.original_description}</p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Citizen Uploaded Evidence Photo */}
@@ -579,8 +588,29 @@ export default function DepartmentOfficerDashboardPage() {
                 )}
               </div>
 
+              {/* DUPLICATE VS NEW ISSUE VERIFICATION (Officer Check) */}
+              <div className="mb-5">
+                <AdminDuplicateCheckPanel
+                  complaint={activeComplaint}
+                  onMarkAsDuplicate={(matchedTrackingId) => {
+                    setNewStatus('Rejected');
+                    setRejectionReason(
+                      `Duplicate of existing active complaint ${matchedTrackingId}. Please track ${matchedTrackingId} for updates.`
+                    );
+                    setStatusRemarks(`Marked as duplicate of ${matchedTrackingId} during departmental review.`);
+                    const formEl = document.getElementById('dept-status-update-form');
+                    formEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  onConfirmNewIssue={(matchedTrackingId) => {
+                    setStatusRemarks((prev) =>
+                      prev || `Verified by department officer as a new separate issue (distinct from ${matchedTrackingId}).`
+                    );
+                  }}
+                />
+              </div>
+
               {/* Status Update Form */}
-              <form onSubmit={handleUpdateStatus} className="space-y-4">
+              <form id="dept-status-update-form" onSubmit={handleUpdateStatus} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Update Grievance Status
@@ -590,9 +620,9 @@ export default function DepartmentOfficerDashboardPage() {
                     onChange={(e) => setNewStatus(e.target.value as ComplaintStatus)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:ring-2 focus:ring-gov-primary outline-none transition"
                   >
-                    <option value="In Progress">In Progress (Field Work Commenced)</option>
-                    <option value="Resolved">Resolved (Work Completed & Verified)</option>
-                    <option value="Rejected">Rejected (Invalid / Duplicate / Out of Jurisdiction)</option>
+                    <option value="In Progress">{translateStatus('In Progress')}</option>
+                    <option value="Resolved">{translateStatus('Resolved')}</option>
+                    <option value="Rejected">{translateStatus('Rejected')}</option>
                   </select>
                 </div>
 
@@ -645,7 +675,7 @@ export default function DepartmentOfficerDashboardPage() {
                     className="rounded border-slate-300 text-gov-primary focus:ring-gov-primary"
                   />
                   <label htmlFor="notifyCitizenDept" className="text-xs text-slate-600 font-medium">
-                    Send real-time WhatsApp resolution notification to citizen
+                    {t('deptNotifyWhatsapp')}
                   </label>
                 </div>
 
@@ -655,7 +685,7 @@ export default function DepartmentOfficerDashboardPage() {
                     onClick={() => setActiveComplaint(null)}
                     className="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-100 transition"
                   >
-                    Cancel
+                    {t('regCancel')}
                   </button>
                   <button
                     type="submit"
@@ -667,7 +697,7 @@ export default function DepartmentOfficerDashboardPage() {
                     ) : (
                       <>
                         <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        <span>Save Status & Notify</span>
+                        <span>{t('deptUpdateStatusBtn')}</span>
                       </>
                     )}
                   </button>

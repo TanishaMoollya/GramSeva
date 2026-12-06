@@ -19,11 +19,13 @@ import {
   Info
 } from 'lucide-react';
 import { adminLogin, fetchCaptcha, CaptchaResponse } from '@/lib/api';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 type AuthRole = 'main_admin' | 'department_officer';
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const { lang, t } = useLanguage();
 
   // Role Selection State: null = showing initial selection screen
   const [selectedRole, setSelectedRole] = useState<AuthRole | null>(null);
@@ -150,10 +152,10 @@ export default function AdminLoginPage() {
           </div>
           
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Gram<span className="text-gov-secondary">Seva</span> Administration
+            Gram<span className="text-gov-secondary">Seva</span> {t('adminLoginTitle')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">
-            AI-Assisted Smart Civic Issue Management and Resolution System
+            {t('adminLoginSub')}
           </p>
         </div>
 
@@ -164,10 +166,10 @@ export default function AdminLoginPage() {
           <div className="space-y-6">
             <div className="text-center">
               <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-                Select Login Role
+                {t('adminSelectRole')}
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Choose your official role category to proceed to the secure login interface
+                {t('adminSelectRoleSub')}
               </p>
             </div>
 
@@ -183,20 +185,22 @@ export default function AdminLoginPage() {
                     <ShieldCheck className="w-6 h-6 text-amber-500 group-hover:text-amber-300" />
                   </div>
                   <span className="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold bg-blue-100 text-gov-primary mb-1">
-                    Central Authority
+                    {lang === 'KN' ? 'ಕೇಂದ್ರೀಯ ಪ್ರಾಧಿಕಾರ' : 'Central Authority'}
                   </span>
                   <h3 className="font-bold text-slate-900 text-sm group-hover:text-gov-primary transition">
-                    Main Admin
+                    {t('adminMainAdmin')}
                   </h3>
                   <p className="text-xs font-semibold text-slate-600 mb-2">
-                    (Panchayat Officer)
+                    {t('adminPanchayatOfficer')}
                   </p>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    Supervise platform activities, monitor all departments, invite and manage department officers, and review panchayat grievance records.
+                    {lang === 'KN'
+                      ? 'ಪಂಚಾಯತ್ ಚಟುವಟಿಕೆಗಳನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ, ಎಲ್ಲಾ ಇಲಾಖೆಗಳನ್ನು ಗಮನಿಸಿ ಮತ್ತು ಅಧಿಕಾರಿಗಳನ್ನು ಆಹ್ವಾನಿಸಿ.'
+                      : 'Supervise platform activities, monitor all departments, invite and manage department officers, and review panchayat grievance records.'}
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-gov-primary">
-                  <span>Sign In as Admin</span>
+                  <span>{t('adminSignInAdmin')}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
                 </div>
               </button>
@@ -212,20 +216,22 @@ export default function AdminLoginPage() {
                     <Layers className="w-6 h-6 text-emerald-600 group-hover:text-white" />
                   </div>
                   <span className="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-100 text-emerald-800 mb-1">
-                    Department-Wise Redressal
+                    {lang === 'KN' ? 'ಇಲಾಖಾವಾರು ಪರಿಹಾರ' : 'Department-Wise Redressal'}
                   </span>
                   <h3 className="font-bold text-slate-900 text-sm group-hover:text-emerald-700 transition">
-                    Department Officer
+                    {t('adminDeptOfficer')}
                   </h3>
                   <p className="text-xs font-semibold text-slate-600 mb-2">
-                    (Multi-Department)
+                    {t('adminMultiDept')}
                   </p>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    Resolve assigned grievances across Sanitation (SAN), Public Works (PWD), Water (WTR), Electricity (ELE), and Admin (ADM).
+                    {lang === 'KN'
+                      ? 'ನೈರ್ಮಲ್ಯ (SAN), ಲೋಕೋಪಯೋಗಿ (PWD), ನೀರು (WTR), ವಿದ್ಯುತ್ (ELE) ಮತ್ತು ಆಡಳಿತ (ADM) ವಿಭಾಗಗಳ ದೂರುಗಳನ್ನು ಬಗೆಹರಿಸಿ.'
+                      : 'Resolve assigned grievances across Sanitation (SAN), Public Works (PWD), Water (WTR), Electricity (ELE), and Admin (ADM).'}
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-emerald-700">
-                  <span>Department Sign In</span>
+                  <span>{t('adminDeptSignIn')}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
                 </div>
               </button>
@@ -233,7 +239,7 @@ export default function AdminLoginPage() {
 
             <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
               <Link href="/" className="hover:text-gov-primary transition font-medium">
-                ← Return to Citizen Portal Homepage
+                {t('adminReturnHome')}
               </Link>
             </div>
           </div>
@@ -257,11 +263,13 @@ export default function AdminLoginPage() {
                 <div>
                   <span className="text-xs font-extrabold text-slate-900 block leading-tight">
                     {selectedRole === 'main_admin'
-                      ? 'Main Admin (Panchayat Officer)'
-                      : 'Department Officer Sign In'}
+                      ? `${t('adminMainAdmin')} ${t('adminPanchayatOfficer')}`
+                      : t('adminDeptSignIn')}
                   </span>
                   <span className="text-[10px] text-slate-500">
-                    {selectedRole === 'main_admin' ? 'Centralized Supervision' : 'Departmental Isolation'}
+                    {selectedRole === 'main_admin'
+                      ? (lang === 'KN' ? 'ಕೇಂದ್ರೀಯ ಮೇಲ್ವಿಚಾರಣೆ' : 'Centralized Supervision')
+                      : (lang === 'KN' ? 'ಇಲಾಖಾ ವಿಭಾಗ' : 'Departmental Isolation')}
                   </span>
                 </div>
               </div>
@@ -276,7 +284,7 @@ export default function AdminLoginPage() {
                 className="inline-flex items-center gap-1 text-xs font-bold text-gov-primary hover:text-blue-900 transition bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 shadow-sm"
               >
                 <ArrowLeft className="w-3 h-3" />
-                <span>Change Role</span>
+                <span>{t('adminChangeRole')}</span>
               </button>
             </div>
 
@@ -309,9 +317,7 @@ export default function AdminLoginPage() {
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  {selectedRole === 'main_admin'
-                    ? 'Panchayat Officer Official Email'
-                    : 'Official Email or Employee ID (e.g. SAN-OFF-001)'}
+                  {t('adminEmailLabel')}
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -333,13 +339,13 @@ export default function AdminLoginPage() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-xs font-semibold text-slate-700">
-                    Password
+                    {t('adminPasswordLabel')}
                   </label>
                   <Link
                     href="/admin/forgot-password"
                     className="text-xs text-gov-primary hover:text-blue-800 font-semibold transition"
                   >
-                    Forgot Password?
+                    {t('adminForgotPwd')}
                   </Link>
                 </div>
                 <div className="relative">
@@ -367,7 +373,7 @@ export default function AdminLoginPage() {
               {/* Government Portal CAPTCHA Box */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Security Verification (CAPTCHA)
+                  {t('adminCaptchaLabel')}
                 </label>
                 <div className="flex items-center gap-3">
                   <div className="h-11 bg-slate-100 border border-slate-300 rounded-xl px-3 flex items-center justify-center select-none shadow-inner overflow-hidden min-w-[130px]">
@@ -448,7 +454,7 @@ export default function AdminLoginPage() {
                 <span>Government Portal Authentication Standard &bull; TLS 1.3 Protected</span>
               </p>
               <Link href="/" className="hover:text-gov-primary transition font-medium">
-                ← Return to Citizen Portal Homepage
+                {t('adminReturnHome')}
               </Link>
             </div>
           </div>

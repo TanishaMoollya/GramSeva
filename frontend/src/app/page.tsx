@@ -20,12 +20,13 @@ import {
   MapPin,
   Send
 } from 'lucide-react';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 const CATEGORIES = [
   {
     id: 'streetlight',
     name: 'Streetlight issues',
-    description: 'Broken bulbs, dark stretches, timer faults, damaged light poles, and wire sparks.',
+    descKey: 'catStreetlightDesc',
     icon: Lightbulb,
     color: 'from-amber-500 to-yellow-600',
     bg: 'bg-amber-50 text-amber-700 border-amber-200'
@@ -33,7 +34,7 @@ const CATEGORIES = [
   {
     id: 'garbage',
     name: 'Garbage collection',
-    description: 'Uncollected domestic waste, weekly shandy litter, overflowing village bins, and illegal dumps.',
+    descKey: 'catGarbageDesc',
     icon: Trash2,
     color: 'from-emerald-500 to-teal-600',
     bg: 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -41,7 +42,7 @@ const CATEGORIES = [
   {
     id: 'potholes',
     name: 'Potholes and road damage',
-    description: 'Crater-like potholes, washed-out village gravel roads, broken culverts, and dangerous curves.',
+    descKey: 'catPotholesDesc',
     icon: Construction,
     color: 'from-orange-500 to-red-600',
     bg: 'bg-orange-50 text-orange-700 border-orange-200'
@@ -49,7 +50,7 @@ const CATEGORIES = [
   {
     id: 'water',
     name: 'Water supply',
-    description: 'Borewell pump failure, pipe bursts, contaminated drinking water, and missing water tankers.',
+    descKey: 'catWaterDesc',
     icon: Droplet,
     color: 'from-blue-500 to-indigo-600',
     bg: 'bg-blue-50 text-blue-700 border-blue-200'
@@ -57,7 +58,7 @@ const CATEGORIES = [
   {
     id: 'drainage',
     name: 'Drainage and sanitation',
-    description: 'Blocked open gutters, rainwater overflow into compounds, stagnant sewage, and foul odor.',
+    descKey: 'catDrainageDesc',
     icon: Waves,
     color: 'from-cyan-500 to-blue-600',
     bg: 'bg-cyan-50 text-cyan-700 border-cyan-200'
@@ -65,7 +66,7 @@ const CATEGORIES = [
   {
     id: 'other',
     name: 'Other public issues',
-    description: 'Pathway encroachments, stray animals, playground hazards, and community infrastructure.',
+    descKey: 'catOtherDesc',
     icon: HelpCircle,
     color: 'from-purple-500 to-indigo-600',
     bg: 'bg-purple-50 text-purple-700 border-purple-200'
@@ -73,6 +74,7 @@ const CATEGORIES = [
 ];
 
 export default function HomePage() {
+  const { t, translateCategory } = useLanguage();
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
@@ -87,15 +89,15 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-inner">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>Next-Gen Panchayati Raj Citizen Redressal</span>
+                <span>{t('heroBadge')}</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-                Empowering Rural Citizens with <span className="text-amber-400">AI-Driven</span> Grievance Resolution
+                {t('heroTitlePre')} <span className="text-amber-400">{t('heroTitleHighlight')}</span> {t('heroTitlePost')}
               </h1>
 
               <p className="text-base sm:text-lg text-blue-100/90 leading-relaxed max-w-2xl">
-                GramSeva connects village residents directly with Gram Panchayat officers. Submit grievances via website or official WhatsApp chatbot. Powered by Google Gemini AI for instant categorization, priority tagging, and automated departmental dispatch.
+                {t('heroDesc')}
               </p>
 
               {/* Call to Actions */}
@@ -105,7 +107,7 @@ export default function HomePage() {
                   className="flex items-center gap-2 bg-gov-secondary hover:bg-amber-600 text-white font-bold px-6 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5"
                 >
                   <FileText className="w-5 h-5" />
-                  <span>Register a Complaint</span>
+                  <span>{t('heroBtnRegister')}</span>
                   <ArrowRight className="w-4 h-4 ml-1" />
                 </Link>
 
@@ -114,7 +116,7 @@ export default function HomePage() {
                   className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/30 font-semibold px-6 py-3.5 rounded-xl backdrop-blur transition-all duration-200"
                 >
                   <Search className="w-5 h-5 text-amber-300" />
-                  <span>Track Status</span>
+                  <span>{t('heroBtnTrack')}</span>
                 </Link>
 
                 <Link
@@ -122,7 +124,7 @@ export default function HomePage() {
                   className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-3.5 rounded-xl shadow-md transition-all duration-200"
                 >
                   <MessageSquare className="w-5 h-5" />
-                  <span>WhatsApp Bot</span>
+                  <span>{t('heroBtnWhatsapp')}</span>
                 </Link>
               </div>
 
@@ -130,15 +132,15 @@ export default function HomePage() {
               <div className="pt-6 border-t border-white/10 grid grid-cols-3 gap-4 text-xs text-blue-200">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Direct Panchayat Escalation</span>
+                  <span>{t('trust1')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>Average Turnaround 48h</span>
+                  <span>{t('trust2')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span>Transparent Status History</span>
+                  <span>{t('trust3')}</span>
                 </div>
               </div>
             </div>
@@ -148,8 +150,8 @@ export default function HomePage() {
               <div className="bg-white/95 backdrop-blur-md text-slate-900 rounded-2xl p-6 sm:p-8 shadow-2xl border border-white/20">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
                   <div>
-                    <h3 className="font-bold text-lg text-slate-900">Instant Grievance Lookup</h3>
-                    <p className="text-xs text-slate-500">Check current redressal status in real-time</p>
+                    <h3 className="font-bold text-lg text-slate-900">{t('quickLookupTitle')}</h3>
+                    <p className="text-xs text-slate-500">{t('quickLookupSub')}</p>
                   </div>
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-gov-primary flex items-center justify-center font-bold">
                     <Search className="w-5 h-5" />
@@ -167,12 +169,12 @@ export default function HomePage() {
                 >
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Grievance Tracking ID
+                      {t('quickLookupLabel')}
                     </label>
                     <input
                       name="trackingId"
                       type="text"
-                      placeholder="e.g. GS-2026-1001"
+                      placeholder={t('quickLookupPlaceholder')}
                       required
                       className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gov-primary focus:border-gov-primary outline-none uppercase font-mono tracking-wide"
                     />
@@ -182,18 +184,18 @@ export default function HomePage() {
                     type="submit"
                     className="w-full bg-gov-primary hover:bg-blue-900 text-white font-semibold py-3 rounded-xl shadow text-sm transition flex items-center justify-center gap-2"
                   >
-                    <span>Check Timeline & Proof</span>
+                    <span>{t('quickLookupBtn')}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </form>
 
                 <div className="mt-6 pt-5 border-t border-slate-100 bg-slate-50 -mx-6 -mb-6 p-4 rounded-b-2xl text-xs text-slate-600 flex items-center justify-between">
-                  <span className="font-medium text-slate-700">Prefer WhatsApp?</span>
+                  <span className="font-medium text-slate-700">{t('preferWhatsapp')}</span>
                   <Link
                     href="/whatsapp"
                     className="text-emerald-700 hover:text-emerald-800 font-bold inline-flex items-center gap-1"
                   >
-                    Chat with Bot <ArrowRight className="w-3.5 h-3.5" />
+                    {t('chatWithBot')} <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </div>
@@ -207,13 +209,13 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-gov-primary bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
-              Citizen Redressal Areas
+              {t('catSectionBadge')}
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
-              Grievance Categories Handled
+              {t('catSectionTitle')}
             </h2>
             <p className="text-sm text-slate-600 mt-2">
-              Select any civic issue to file an official report directly with the responsible Gram Panchayat department.
+              {t('catSectionSub')}
             </p>
           </div>
 
@@ -230,17 +232,17 @@ export default function HomePage() {
                       <Icon className="w-6 h-6 text-gov-primary" />
                     </div>
                     <h3 className="font-bold text-base text-slate-900 mb-2 group-hover:text-gov-primary transition-colors">
-                      {cat.name}
+                      {translateCategory(cat.name)}
                     </h3>
                     <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                      {cat.description}
+                      {t(cat.descKey)}
                     </p>
                   </div>
                   <Link
                     href={`/register?category=${encodeURIComponent(cat.name)}`}
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-gov-primary group-hover:text-gov-secondary transition"
                   >
-                    <span>File Grievance</span>
+                    <span>{t('catFileGrievance')}</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </div>
@@ -255,13 +257,13 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
-              Simple 4-Step Process
+              {t('howBadge')}
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
-              How GramSeva Works for Citizens
+              {t('howTitle')}
             </h2>
             <p className="text-sm text-slate-600 mt-2">
-              From submission to field action with photo resolution proof.
+              {t('howSub')}
             </p>
           </div>
 
@@ -270,9 +272,9 @@ export default function HomePage() {
               <div className="w-8 h-8 rounded-full bg-gov-primary text-white font-bold flex items-center justify-center text-sm mb-4">
                 1
               </div>
-              <h4 className="font-bold text-sm text-slate-900 mb-2">Citizen Submits</h4>
+              <h4 className="font-bold text-sm text-slate-900 mb-2">{t('howStep1Title')}</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Submit grievance via Web portal form with optional GPS map location & photo, or send "Hi" to GramSeva WhatsApp Bot.
+                {t('howStep1Desc')}
               </p>
             </div>
 
@@ -280,9 +282,9 @@ export default function HomePage() {
               <div className="w-8 h-8 rounded-full bg-gov-secondary text-white font-bold flex items-center justify-center text-sm mb-4">
                 2
               </div>
-              <h4 className="font-bold text-sm text-slate-900 mb-2">Gemini AI Analysis</h4>
+              <h4 className="font-bold text-sm text-slate-900 mb-2">{t('howStep2Title')}</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                AI analyzes problem description, extracts category, assigns priority (Low to Critical), and suggests the responsible department.
+                {t('howStep2Desc')}
               </p>
             </div>
 
@@ -290,9 +292,9 @@ export default function HomePage() {
               <div className="w-8 h-8 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm mb-4">
                 3
               </div>
-              <h4 className="font-bold text-sm text-slate-900 mb-2">Panchayat Action</h4>
+              <h4 className="font-bold text-sm text-slate-900 mb-2">{t('howStep3Title')}</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Panchayat Development Officer validates AI suggestions, issues work order to lineman/supervisor, and updates progress.
+                {t('howStep3Desc')}
               </p>
             </div>
 
@@ -300,9 +302,9 @@ export default function HomePage() {
               <div className="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm mb-4">
                 4
               </div>
-              <h4 className="font-bold text-sm text-slate-900 mb-2">Resolution & Proof</h4>
+              <h4 className="font-bold text-sm text-slate-900 mb-2">{t('howStep4Title')}</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Field team clears issue and uploads resolution photo proof. Citizen receives instant WhatsApp notification and can verify online.
+                {t('howStep4Desc')}
               </p>
             </div>
           </div>
@@ -315,13 +317,13 @@ export default function HomePage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="space-y-3 max-w-2xl">
               <div className="inline-flex items-center gap-1.5 bg-emerald-700/60 text-emerald-200 text-xs px-3 py-1 rounded-full font-medium">
-                <MessageSquare className="w-3.5 h-3.5" /> Meta WhatsApp Cloud API Integration
+                <MessageSquare className="w-3.5 h-3.5" /> {t('waBannerBadge')}
               </div>
               <h3 className="text-2xl sm:text-3xl font-extrabold">
-                No App Download Needed. File Grievances on WhatsApp!
+                {t('waBannerTitle')}
               </h3>
               <p className="text-xs sm:text-sm text-emerald-100 leading-relaxed">
-                Rural citizens can simply send a message on WhatsApp. Our automated conversational bot guides them through selecting category, description, and location in their native language.
+                {t('waBannerDesc')}
               </p>
             </div>
             <div className="shrink-0 flex items-center gap-4">
@@ -330,7 +332,7 @@ export default function HomePage() {
                 className="bg-white hover:bg-emerald-50 text-emerald-900 font-bold px-6 py-3.5 rounded-xl shadow-lg transition flex items-center gap-2 text-sm"
               >
                 <MessageSquare className="w-4 h-4 text-emerald-700" />
-                <span>Launch WhatsApp Simulator</span>
+                <span>{t('waBannerBtn')}</span>
               </Link>
             </div>
           </div>

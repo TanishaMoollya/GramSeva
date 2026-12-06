@@ -42,6 +42,7 @@ import {
   Navigation
 } from 'lucide-react';
 import ImageUpload from '@/components/ImageUpload';
+import AdminDuplicateCheckPanel from '@/components/AdminDuplicateCheckPanel';
 import {
   ResponsiveContainer,
   BarChart,
@@ -78,6 +79,7 @@ import {
   deactivateDepartmentOfficer
 } from '@/lib/api';
 import { Complaint, Department, AnalyticsSummary, ComplaintStatus, ComplaintPriority } from '@/types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 const COLORS = ['#1E3A8A', '#D97706', '#059669', '#DC2626', '#9333EA', '#0284C7'];
 const PRIORITY_COLORS: Record<string, string> = {
@@ -89,6 +91,7 @@ const PRIORITY_COLORS: Record<string, string> = {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const { t, translateStatus, translateCategory, translatePriority, translateDepartment } = useLanguage();
 
   // Authentication check
   const [adminUser, setAdminUser] = useState<any>(null);
@@ -461,16 +464,16 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-sm tracking-wide">Panchayat Administration CRM</span>
+                <span className="font-bold text-sm tracking-wide">{t('adminCrmTitle')}</span>
                 {adminUser?.role === 'primary_admin' ? (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                     <ShieldCheck className="w-3 h-3 text-amber-400" />
-                    Primary Administrator
+                    {t('adminPrimaryBadge')}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40">
                     <ShieldCheck className="w-3 h-3 text-blue-400" />
-                    {adminUser?.department_name || 'Department Administrator'}
+                    {translateDepartment(adminUser?.department_name || 'Department Administrator')}
                   </span>
                 )}
               </div>
@@ -495,14 +498,14 @@ export default function AdminDashboardPage() {
               className="hidden sm:inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Export CSV</span>
+              <span>{t('adminExportCsv')}</span>
             </a>
             <button
               onClick={handleLogout}
               className="flex items-center gap-1 bg-red-600/20 hover:bg-red-600/40 text-red-300 text-xs font-semibold px-3 py-1.5 rounded-lg border border-red-500/30 transition"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
+              <span>{t('adminSignOut')}</span>
             </button>
           </div>
         </div>
@@ -513,7 +516,7 @@ export default function AdminDashboardPage() {
         {analytics && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
-              <span className="text-xs font-bold text-slate-500">Total Grievances</span>
+              <span className="text-xs font-bold text-slate-500">{t('adminTotalGrievances')}</span>
               <div className="flex items-baseline justify-between mt-2">
                 <span className="text-2xl font-extrabold text-slate-900">{analytics.total_complaints}</span>
                 <span className="text-[11px] text-slate-400 font-medium">100%</span>
@@ -521,7 +524,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-4 border border-blue-200 shadow-sm flex flex-col justify-between">
-              <span className="text-xs font-bold text-blue-700">New / Submitted</span>
+              <span className="text-xs font-bold text-blue-700">{t('adminNewSubmitted')}</span>
               <div className="flex items-baseline justify-between mt-2">
                 <span className="text-2xl font-extrabold text-blue-600">{analytics.new_complaints}</span>
                 <span className="text-[10px] bg-blue-100 text-blue-800 font-semibold px-1.5 py-0.5 rounded">Action Req</span>
@@ -529,7 +532,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-4 border border-purple-200 shadow-sm flex flex-col justify-between">
-              <span className="text-xs font-bold text-purple-700">Under Review</span>
+              <span className="text-xs font-bold text-purple-700">{t('adminUnderReview')}</span>
               <div className="flex items-baseline justify-between mt-2">
                 <span className="text-2xl font-extrabold text-purple-600">{analytics.under_review}</span>
                 <span className="text-[11px] text-slate-400 font-medium">Verification</span>
@@ -537,7 +540,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-4 border border-orange-200 shadow-sm flex flex-col justify-between">
-              <span className="text-xs font-bold text-orange-700">In Progress</span>
+              <span className="text-xs font-bold text-orange-700">{t('adminInProgress')}</span>
               <div className="flex items-baseline justify-between mt-2">
                 <span className="text-2xl font-extrabold text-orange-600">{analytics.in_progress}</span>
                 <span className="text-[11px] text-slate-400 font-medium">Field Crew</span>
@@ -545,7 +548,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm flex flex-col justify-between">
-              <span className="text-xs font-bold text-emerald-700">Resolved</span>
+              <span className="text-xs font-bold text-emerald-700">{t('adminResolved')}</span>
               <div className="flex items-baseline justify-between mt-2">
                 <span className="text-2xl font-extrabold text-emerald-600">{analytics.resolved}</span>
                 <span className="text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-1.5 py-0.5 rounded">
@@ -555,7 +558,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-4 border border-red-200 shadow-sm flex flex-col justify-between">
-              <span className="text-xs font-bold text-red-700">Rejected</span>
+              <span className="text-xs font-bold text-red-700">{t('adminRejected')}</span>
               <div className="flex items-baseline justify-between mt-2">
                 <span className="text-2xl font-extrabold text-red-600">{analytics.rejected}</span>
                 <span className="text-[11px] text-slate-400 font-medium">Disputes</span>
@@ -576,7 +579,7 @@ export default function AdminDashboardPage() {
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Grievance Registry ({complaints.length})</span>
+              <span>{t('adminTabRegistry')} ({complaints.length})</span>
             </button>
 
             <button
@@ -588,7 +591,7 @@ export default function AdminDashboardPage() {
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5" />
-              <span>Analytics & Recharts</span>
+              <span>{t('adminTabAnalytics')}</span>
             </button>
 
             <button
@@ -600,7 +603,7 @@ export default function AdminDashboardPage() {
               }`}
             >
               <MapPin className="w-3.5 h-3.5" />
-              <span>GIS Map View</span>
+              <span>{t('adminTabMap')}</span>
             </button>
 
             {(adminUser?.role === 'primary_admin' || adminUser?.role === 'main_admin') && (
@@ -617,7 +620,7 @@ export default function AdminDashboardPage() {
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Department Officers ({departmentOfficers.length || '5'})</span>
+                  <span>{t('adminTabOfficers')} ({departmentOfficers.length || '5'})</span>
                 </button>
 
                 <button
@@ -632,7 +635,7 @@ export default function AdminDashboardPage() {
                   }`}
                 >
                   <Users className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Manage Administrators</span>
+                  <span>{t('adminTabAdmins')}</span>
                 </button>
               </>
             )}
@@ -654,7 +657,7 @@ export default function AdminDashboardPage() {
                   <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                   <input
                     type="text"
-                    placeholder="Search by ID, citizen name, or phone..."
+                    placeholder={t('adminSearchPlaceholder')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-gov-primary focus:border-gov-primary outline-none bg-white"
@@ -668,13 +671,13 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setSelectedStatus(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-gov-primary outline-none bg-white font-medium"
                   >
-                    <option value="All">All Statuses</option>
-                    <option value="Submitted">Submitted</option>
-                    <option value="Under Review">Under Review</option>
-                    <option value="Assigned">Assigned</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Resolved">Resolved</option>
-                    <option value="Rejected">Rejected</option>
+                    <option value="All">{translateStatus('All')}</option>
+                    <option value="Submitted">{translateStatus('Submitted')}</option>
+                    <option value="Under Review">{translateStatus('Under Review')}</option>
+                    <option value="Assigned">{translateStatus('Assigned')}</option>
+                    <option value="In Progress">{translateStatus('In Progress')}</option>
+                    <option value="Resolved">{translateStatus('Resolved')}</option>
+                    <option value="Rejected">{translateStatus('Rejected')}</option>
                   </select>
                 </div>
 
@@ -685,13 +688,13 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setSelectedCategory(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-gov-primary outline-none bg-white font-medium"
                   >
-                    <option value="All">All Categories</option>
-                    <option value="Streetlight issues">Streetlight</option>
-                    <option value="Garbage collection">Garbage</option>
-                    <option value="Potholes and road damage">Roads/Potholes</option>
-                    <option value="Water supply">Water Supply</option>
-                    <option value="Drainage and sanitation">Drainage</option>
-                    <option value="Other public issues">Other Issues</option>
+                    <option value="All">{translateCategory('All')}</option>
+                    <option value="Streetlight issues">{translateCategory('Streetlight issues')}</option>
+                    <option value="Garbage collection">{translateCategory('Garbage collection')}</option>
+                    <option value="Potholes and road damage">{translateCategory('Potholes and road damage')}</option>
+                    <option value="Water supply">{translateCategory('Water supply')}</option>
+                    <option value="Drainage and sanitation">{translateCategory('Drainage and sanitation')}</option>
+                    <option value="Other public issues">{translateCategory('Other public issues')}</option>
                   </select>
                 </div>
 
@@ -702,10 +705,10 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setSelectedDepartment(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-gov-primary outline-none bg-white font-medium"
                   >
-                    <option value="All">All Departments</option>
+                    <option value="All">{translateDepartment('All')}</option>
                     {departments.map((d) => (
                       <option key={d.id} value={d.name}>
-                        {d.name}
+                        {translateDepartment(d.name)}
                       </option>
                     ))}
                   </select>
@@ -738,7 +741,7 @@ export default function AdminDashboardPage() {
                         : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-200'
                     }`}
                   >
-                    {st}
+                    {st === 'All' ? translateStatus('All') : translateStatus(st)}
                   </button>
                 ))}
               </div>
@@ -779,7 +782,7 @@ export default function AdminDashboardPage() {
                         </td>
                         <td className="py-3.5 px-4 text-slate-700 font-medium">
                           <div className="flex items-center gap-1.5">
-                            <span>{c.category}</span>
+                            <span>{translateCategory(c.category)}</span>
                             {c.image_url && (
                               <span title="Citizen photo evidence attached" className="text-gov-primary bg-blue-50 p-0.5 rounded">
                                 <Camera className="w-3 h-3" />
@@ -815,11 +818,11 @@ export default function AdminDashboardPage() {
                               color: PRIORITY_COLORS[c.priority] || '#64748B',
                             }}
                           >
-                            {c.priority}
+                            {translatePriority(c.priority)}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-slate-700 font-medium">
-                          {c.assigned_department_name || (
+                          {c.assigned_department_name ? translateDepartment(c.assigned_department_name) : (
                             <span className="text-slate-400 italic">Unassigned</span>
                           )}
                         </td>
@@ -837,7 +840,7 @@ export default function AdminDashboardPage() {
                                 : 'bg-blue-100 text-blue-800'
                             }`}
                           >
-                            {c.status}
+                            {translateStatus(c.status)}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-right">
@@ -845,7 +848,7 @@ export default function AdminDashboardPage() {
                             onClick={() => handleOpenDetail(c)}
                             className="bg-gov-primary hover:bg-blue-900 text-white font-semibold px-3 py-1.5 rounded-lg text-xs shadow-sm transition inline-flex items-center gap-1"
                           >
-                            <span>Manage</span>
+                            <span>{t('adminManageBtn')}</span>
                             <ChevronRight className="w-3.5 h-3.5" />
                           </button>
                         </td>
@@ -1595,11 +1598,17 @@ export default function AdminDashboardPage() {
 
                 <div className="bg-white p-3 rounded-xl border border-slate-200">
                   <span className="text-[10px] text-slate-400 font-bold uppercase block mb-1">
-                    Citizen Complaint Statement
+                    {t('trackOrigDescTitle')}
                   </span>
                   <p className="text-slate-800 text-sm leading-relaxed">
-                    "{activeComplaint.description}"
+                    &quot;{activeComplaint.description}&quot;
                   </p>
+                  {activeComplaint.original_description && activeComplaint.original_description !== activeComplaint.description && (
+                    <div className="mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs">
+                      <span className="font-bold text-amber-900 block mb-0.5">{t('trackOrigMsgLabel')}</span>
+                      <p className="text-slate-800">{activeComplaint.original_description}</p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Citizen Photo Evidence Display */}
@@ -1658,6 +1667,25 @@ export default function AdminDashboardPage() {
                   </div>
                 )}
               </div>
+
+              {/* DUPLICATE VS NEW ISSUE VERIFICATION (Admin Check) */}
+              <AdminDuplicateCheckPanel
+                complaint={activeComplaint}
+                onMarkAsDuplicate={(matchedTrackingId) => {
+                  setNewStatus('Rejected');
+                  setRejectionReason(
+                    `Duplicate of existing active complaint ${matchedTrackingId}. Please track ${matchedTrackingId} for updates.`
+                  );
+                  setStatusRemarks(`Marked as duplicate of ${matchedTrackingId} by administrator.`);
+                  const formEl = document.getElementById('admin-status-update-form');
+                  formEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }}
+                onConfirmNewIssue={(matchedTrackingId) => {
+                  setStatusRemarks((prev) =>
+                    prev || `Verified by administrator as a separate new issue (distinct from ${matchedTrackingId}).`
+                  );
+                }}
+              />
 
               {/* AI SUGGESTION & OVERRIDE SECTION */}
               <div className="p-5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 space-y-3">
@@ -1857,7 +1885,7 @@ export default function AdminDashboardPage() {
                 </form>
 
                 {/* Action 2: Status Transition */}
-                <form onSubmit={handleStatusUpdate} className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                <form id="admin-status-update-form" onSubmit={handleStatusUpdate} className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
                   <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                     <Clock className="w-4 h-4 text-gov-primary" />
                     <span>Update Grievance Status</span>

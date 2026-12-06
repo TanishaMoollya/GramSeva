@@ -5,9 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldCheck, CheckCircle2, XCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { verifyAdminChallenge } from '@/lib/api';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 function VerifyLinkContent() {
   const router = useRouter();
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
 
@@ -64,10 +66,10 @@ function VerifyLinkContent() {
               <div className="w-8 h-8 border-3 border-gov-primary border-t-transparent rounded-full animate-spin" />
             </div>
             <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
-              Verifying Security Challenge
+              {t('verifyingTitle')}
             </h1>
             <p className="text-sm text-slate-500 leading-relaxed">
-              Cryptographically validating your single-use verification token. Please hold on...
+              {t('verifyingDesc')}
             </p>
           </div>
         )}
@@ -78,20 +80,20 @@ function VerifyLinkContent() {
               <CheckCircle2 className="w-10 h-10" />
             </div>
             <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-              Verification Successful
+              {t('verifySuccessTitle')}
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Welcome back, <strong>{userName || 'Administrator'}</strong>. Your authenticated session is active.
+              <strong>{userName || 'Administrator'}</strong>
             </p>
             <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-xs text-emerald-800 font-medium flex items-center justify-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Redirecting to CRM Dashboard...</span>
+              <span>{t('verifyRedirecting')}</span>
             </div>
             <button
               onClick={() => router.push('/admin')}
               className="w-full bg-gov-primary hover:bg-blue-900 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm mt-4"
             >
-              <span>Continue to Dashboard Now</span>
+              <span>{t('verifyContinueNow')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -103,21 +105,21 @@ function VerifyLinkContent() {
               <XCircle className="w-10 h-10" />
             </div>
             <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
-              Verification Failed
+              {t('verifyFailedTitle')}
             </h1>
             <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 leading-relaxed text-left">
-              <p className="font-semibold mb-1">Reason:</p>
+              <p className="font-semibold mb-1">{t('verifyReason')}</p>
               <p>{errorMsg}</p>
             </div>
             <p className="text-xs text-slate-500">
-              Security links expire in 10 minutes and can only be used once. If your link has expired, please log in again to generate a new verification link.
+              {t('verifyExpiredNote')}
             </p>
             <Link
               href="/admin/login"
               className="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm mt-4"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Return to Admin Login</span>
+              <span>{t('vlReturnLogin')}</span>
             </Link>
           </div>
         )}

@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import { Upload, X, CheckCircle2, Image as ImageIcon, Camera, Loader2 } from 'lucide-react';
 import { uploadImage } from '@/lib/api';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface ImageUploadProps {
   value?: string | null;
@@ -21,6 +22,7 @@ export default function ImageUpload({
   helperText = 'Attach PNG, JPG, or WEBP photo (Max 10MB). Stored securely on Cloudinary.',
   required = false,
 }: ImageUploadProps) {
+  const { t } = useLanguage();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -132,14 +134,14 @@ export default function ImageUpload({
                 rel="noopener noreferrer"
                 className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-bold"
               >
-                View Full Image
+                {t('imgViewFull')}
               </a>
             </div>
 
             <div className="flex-1 min-w-0 space-y-1.5 text-center sm:text-left">
               <div className="flex items-center justify-center sm:justify-start gap-1.5 text-emerald-700 font-bold text-xs">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Photo Successfully Uploaded</span>
+                <span>{t('imgSuccess')}</span>
               </div>
 
               <p className="text-[11px] font-mono text-slate-500 truncate max-w-sm">
@@ -165,7 +167,7 @@ export default function ImageUpload({
                 onClick={() => fileInputRef.current?.click()}
                 className="text-xs bg-white hover:bg-slate-50 text-slate-700 font-semibold px-3 py-1.5 rounded-lg border border-slate-200 transition"
               >
-                Change Photo
+                {t('imgChange')}
               </button>
               <button
                 type="button"
@@ -173,7 +175,7 @@ export default function ImageUpload({
                 className="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-semibold px-3 py-1.5 rounded-lg border border-red-200 transition flex items-center justify-center gap-1"
               >
                 <X className="w-3.5 h-3.5" />
-                <span>Remove</span>
+                <span>{t('imgRemove')}</span>
               </button>
             </div>
           </div>
@@ -194,8 +196,8 @@ export default function ImageUpload({
           {isUploading ? (
             <div className="py-4 flex flex-col items-center justify-center gap-2">
               <Loader2 className="w-8 h-8 text-gov-primary animate-spin" />
-              <p className="text-xs font-bold text-slate-700">Uploading image to cloud storage...</p>
-              <p className="text-[11px] text-slate-400">Processing media file, please wait</p>
+              <p className="text-xs font-bold text-slate-700">{t('imgUploading')}</p>
+              <p className="text-[11px] text-slate-400">{t('imgProcessingWait')}</p>
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center gap-2">
@@ -205,7 +207,7 @@ export default function ImageUpload({
 
               <div>
                 <p className="text-xs font-bold text-slate-800">
-                  <span className="text-gov-primary hover:underline">Click to browse</span> or drag and drop image here
+                  <span className="text-gov-primary hover:underline">{t('imgBrowsePrefix')}</span> {t('imgDragSuffix')}
                 </p>
                 <p className="text-[11px] text-slate-500 mt-0.5">{helperText}</p>
               </div>
@@ -213,12 +215,12 @@ export default function ImageUpload({
               <div className="flex items-center gap-3 pt-1 text-[11px] text-slate-400">
                 <span className="flex items-center gap-1">
                   <Camera className="w-3.5 h-3.5" />
-                  Mobile Camera Supported
+                  {t('imgCameraSupport')}
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
                   <ImageIcon className="w-3.5 h-3.5" />
-                  PNG, JPG, WEBP up to 10MB
+                  {t('imgFormatsLimit')}
                 </span>
               </div>
             </div>

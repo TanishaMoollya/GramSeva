@@ -14,23 +14,20 @@ import {
   X,
   Languages
 } from 'lucide-react';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [lang, setLang] = useState<'EN' | 'KN'>('EN');
+  const { lang, toggleLanguage, t } = useLanguage();
 
   const navLinks = [
-    { href: '/', label: lang === 'EN' ? 'Home' : 'ಮುಖಪುಟ', icon: Building2 },
-    { href: '/register', label: lang === 'EN' ? 'File Complaint' : 'ದೂರು ಸಲ್ಲಿಸಿ', icon: FileText },
-    { href: '/track', label: lang === 'EN' ? 'Track Status' : 'ಸ್ಥಿತಿ ಪರಿಶೀಲನೆ', icon: Search },
-    { href: '/whatsapp', label: lang === 'EN' ? 'WhatsApp Bot' : 'ವಾಟ್ಸಾಪ್ ಸೇವೆ', icon: MessageSquare },
-    { href: '/admin', label: lang === 'EN' ? 'Admin' : 'ಅಧಿಕಾರಿಗಳ ಲಾಗಿನ್', icon: ShieldCheck },
+    { href: '/', label: t('navHome'), icon: Building2 },
+    { href: '/register', label: t('navRegister'), icon: FileText },
+    { href: '/track', label: t('navTrack'), icon: Search },
+    { href: '/whatsapp', label: t('navWhatsapp'), icon: MessageSquare },
+    { href: '/admin', label: t('navAdmin'), icon: ShieldCheck },
   ];
-
-  const toggleLanguage = () => {
-    setLang(prev => (prev === 'EN' ? 'KN' : 'EN'));
-  };
 
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
@@ -39,7 +36,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center gap-2">
             <span className="font-semibold tracking-wide">
-              🇮🇳 {lang === 'EN' ? 'Government of Karnataka | Gram Panchayat Grievance Portal' : 'ಕರ್ನಾಟಕ ಸರ್ಕಾರ | ಗ್ರಾಮ ಪಂಚಾಯತ್ ಸಾರ್ವಜನಿಕ ಕುಂದುಕೊರತೆ ನಿವಾರಣಾ ಪೋರ್ಟಲ್'}
+              🇮🇳 {t('govBanner')}
             </span>
           </div>
           <div className="flex items-center gap-4 text-[11px]">
@@ -66,10 +63,10 @@ export default function Navbar() {
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-extrabold text-xl tracking-tight text-slate-900">Gram<span className="text-gov-secondary">Seva</span></span>
-              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded-full uppercase tracking-wider">AI Powered</span>
+              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded-full uppercase tracking-wider"></span>
             </div>
             <p className="text-[10px] text-slate-500 font-medium -mt-0.5">
-              Panchayat Grievance Redressal
+              {t('brandTagline')}
             </p>
           </div>
         </Link>

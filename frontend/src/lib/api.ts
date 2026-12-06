@@ -5,6 +5,7 @@ import {
   WhatsAppSimResponse,
   ComplaintStatus,
   ComplaintPriority,
+  DuplicateCheckResponse,
 } from '@/types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -12,6 +13,74 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 export async function fetchDepartments(): Promise<Department[]> {
   const res = await fetch(`${API_BASE}/api/departments`);
   if (!res.ok) throw new Error('Failed to fetch departments');
+  return res.json();
+}
+
+const FIELD_LABELS: Record<string, string> = {
+  citizen_name: 'Full Name',
+  citizen_phone: 'Mobile Number',
+  category: 'Complaint Category',
+  description: 'Detailed Problem Description',
+  village_name: 'Village / Gram Panchayath',
+  ward_number: 'Ward Number',
+  address: 'Address / Landmark',
+  pincode: 'Pincode',
+};
+
+export function extractApiErrorMessage(errorData: any, fallback: string): string {
+  const detail = errorData?.detail;
+  if (!detail) return fallback;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .map((item: any) => {
+        if (typeof item === 'string') return item;
+        const rawField = Array.isArray(item?.loc) ? String(item.loc[item.loc.length - 1]) : '';
+        const fieldLabel = FIELD_LABELS[rawField] || rawField;
+        const msg = String(item?.msg || 'Invalid value').replace(/^Value error,\s*/i, '');
+        return fieldLabel ? `${fieldLabel}: ${msg}` : msg;
+      })
+      .filter(Boolean);
+    return messages.length > 0 ? messages.join(' • ') : fallback;
+  }
+  if (typeof detail === 'object') {
+    return detail.message || JSON.stringify(detail);
+  }
+  return String(detail);
+}
+
+export async function checkDuplicateComplaint(data: {
+  category: string;
+  description: string;
+  original_description?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  village_name?: string | null;
+  ward_number?: string | null;
+  address?: string | null;
+  pincode?: string | null;
+  exclude_tracking_id?: string | null;
+}): Promise<DuplicateCheckResponse> {
+  const res = await fetch(`${API_BASE}/api/complaints/check-duplicate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(extractApiErrorMessage(errorData, 'Duplicate check failed'));
+  }
+  return res.json();
+}
+
+export async function checkComplaintDuplicates(complaintId: string): Promise<DuplicateCheckResponse> {
+  const res = await fetch(`${API_BASE}/api/complaints/${encodeURIComponent(complaintId)}/duplicate-check`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(extractApiErrorMessage(errorData, 'Failed to check complaint for duplicates'));
+  }
   return res.json();
 }
 
@@ -30,6 +99,9 @@ export async function submitComplaint(data: {
   latitude?: number | null;
   longitude?: number | null;
   image_url?: string | null;
+  original_language?: string | null;
+  original_description?: string | null;
+  confirm_not_duplicate?: boolean;
 }): Promise<Complaint> {
   const res = await fetch(`${API_BASE}/api/complaints`, {
     method: 'POST',
@@ -38,7 +110,7 @@ export async function submitComplaint(data: {
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.detail || 'Failed to submit complaint');
+    throw new Error(extractApiErrorMessage(errorData, 'Failed to submit complaint'));
   }
   return res.json();
 }
@@ -62,7 +134,7 @@ export async function uploadImage(file: File, folder: string = 'gramseva_complai
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.detail || 'Failed to upload image file');
+    throw new Error(extractApiErrorMessage(errorData, 'Failed to upload image file'));
   }
 
   return res.json();
@@ -75,7 +147,7 @@ export async function trackComplaint(trackingId: string, phone?: string): Promis
   const res = await fetch(url);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.detail || 'Complaint not found');
+    throw new Error(extractApiErrorMessage(errorData, 'Complaint not found'));
   }
   return res.json();
 }
@@ -127,7 +199,7 @@ export async function updateComplaintStatus(
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Failed to update status');
+    throw new Error(extractApiErrorMessage(err, 'Failed to update status'));
   }
   return res.json();
 }
@@ -150,7 +222,7 @@ export async function assignComplaint(
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Failed to assign complaint');
+    throw new Error(extractApiErrorMessage(err, 'Failed to assign complaint'));
   }
   return res.json();
 }
@@ -171,7 +243,7 @@ export async function overrideAI(
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Failed to override AI recommendation');
+    throw new Error(extractApiErrorMessage(err, 'Failed to override AI recommendation'));
   }
   return res.json();
 }
@@ -190,6 +262,11 @@ export async function simulateWhatsApp(data: {
   phone_number: string;
   message_text: string;
   media_url?: string | null;
+  language?: 'en' | 'kn';
+  latitude?: number | null;
+  longitude?: number | null;
+  location_name?: string | null;
+  location_address?: string | null;
 }): Promise<WhatsAppSimResponse> {
   const res = await fetch(`${API_BASE}/api/whatsapp/simulate`, {
     method: 'POST',
@@ -198,7 +275,65 @@ export async function simulateWhatsApp(data: {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Failed in WhatsApp simulation');
+    throw new Error(extractApiErrorMessage(err, 'Failed in WhatsApp simulation'));
+  }
+  return res.json();
+}
+
+export async function simulateWhatsAppVoice(
+  audioBlob: Blob,
+  phoneNumber: string,
+  languageHint: string = 'auto'
+): Promise<WhatsAppSimResponse & { language?: string; transcript?: string; english_translation?: string }> {
+  const formData = new FormData();
+  const ext = audioBlob.type.includes('ogg') ? 'ogg' : 'webm';
+  formData.append('file', audioBlob, `voice_note.${ext}`);
+  formData.append('phone_number', phoneNumber);
+  formData.append('language_hint', languageHint);
+
+  const res = await fetch(`${API_BASE}/api/whatsapp/simulate-voice`, {
+    method: 'POST',
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(extractApiErrorMessage(err, 'Failed to process WhatsApp voice note'));
+  }
+  return res.json();
+}
+
+export interface TranscribeAudioResult {
+  success: boolean;
+  original_transcript: string;
+  english_translation: string;
+  detected_language: string;
+  provider: string;
+  extracted_category?: string | null;
+  extracted_priority?: string | null;
+  extracted_department?: string | null;
+  extracted_summary?: string | null;
+  fallback_required?: boolean;
+  message?: string | null;
+}
+
+export async function transcribeAudio(
+  audioBlob: Blob,
+  languageHint: string = 'auto',
+  extractComplaint: boolean = false
+): Promise<TranscribeAudioResult> {
+  const formData = new FormData();
+  const ext = audioBlob.type.includes('ogg') ? 'ogg' : 'webm';
+  formData.append('file', audioBlob, `complaint_voice.${ext}`);
+  formData.append('language_hint', languageHint);
+  formData.append('extract_complaint', String(extractComplaint));
+
+  const res = await fetch(`${API_BASE}/api/ai/transcribe`, {
+    method: 'POST',
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(extractApiErrorMessage(err, 'Speech transcription failed'));
   }
   return res.json();
 }
@@ -288,7 +423,7 @@ export async function adminLogin(
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Authentication failed. Please verify credentials.');
+    throw new Error(extractApiErrorMessage(err, 'Authentication failed. Please verify credentials.'));
   }
   return res.json();
 }

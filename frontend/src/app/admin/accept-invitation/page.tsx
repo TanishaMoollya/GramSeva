@@ -5,9 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldCheck, UserCheck, Lock, Eye, EyeOff, CheckCircle2, AlertCircle, ArrowRight, Building2, Check } from 'lucide-react';
 import { validateAdminInvitation, acceptAdminInvitation } from '@/lib/api';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 function AcceptInvitationContent() {
   const router = useRouter();
+  const { t, translateDepartment } = useLanguage();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
 
@@ -93,10 +95,10 @@ function AcceptInvitationContent() {
             <Building2 className="w-8 h-8 text-amber-400" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Gram<span className="text-gov-secondary">Seva</span> Admin Onboarding
+            Gram<span className="text-gov-secondary">Seva</span> {t('invTitle')}
           </h1>
           <p className="text-xs text-slate-500 font-medium">
-            Activate Your Official Administrator Account
+            {t('invSub')}
           </p>
         </div>
 
@@ -110,14 +112,14 @@ function AcceptInvitationContent() {
         {isLoading ? (
           <div className="py-12 text-center space-y-3">
             <div className="w-8 h-8 border-3 border-gov-primary border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-slate-500 font-medium">Validating official invitation credentials...</p>
+            <p className="text-xs text-slate-500 font-medium">{t('invValidating')}</p>
           </div>
         ) : isSuccess ? (
           <div className="space-y-4 text-center">
             <div className="w-16 h-16 bg-emerald-50 border-2 border-emerald-200 rounded-2xl flex items-center justify-center text-emerald-600 mx-auto">
               <CheckCircle2 className="w-10 h-10" />
             </div>
-            <h2 className="text-xl font-bold text-slate-900">Account Activated Successfully!</h2>
+            <h2 className="text-xl font-bold text-slate-900">{t('invActivatedTitle')}</h2>
             <p className="text-xs text-slate-600 leading-relaxed">
               {invitationData?.role === 'department_officer'
                 ? 'Your Department Officer profile is now active in Supabase. You can now sign in using your official email or employee ID and the password you created.'
@@ -141,43 +143,43 @@ function AcceptInvitationContent() {
             {/* Invitation Summary Card */}
             <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-xs text-slate-600">
               <div className="flex justify-between">
-                <span className="text-slate-400">Official Email:</span>
+                <span className="text-slate-400">{t('invOfficialEmail')}</span>
                 <span className="font-mono font-semibold text-slate-800">{invitationData.email}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Assigned Role:</span>
+                <span className="text-slate-400">{t('invAssignedRole')}</span>
                 <span className="font-semibold text-gov-primary">
                   {invitationData.role === 'primary_admin'
                     ? 'Primary Administrator (Panchayat Officer)'
                     : invitationData.role === 'department_officer'
-                    ? `Department Officer (${invitationData.department_name})`
+                    ? `${t('adminDeptOfficer')} (${translateDepartment(invitationData.department_name)})`
                     : 'Administrator'}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Department:</span>
+                <span className="text-slate-400">{t('invDepartment')}</span>
                 <span className="font-semibold text-slate-800">
-                  {invitationData.department_name}
+                  {translateDepartment(invitationData.department_name)}
                   {invitationData.department_code ? ` [${invitationData.department_code}]` : ''}
                 </span>
               </div>
               {invitationData.employee_id && (
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Employee ID:</span>
+                  <span className="text-slate-400">{t('invEmployeeId')}</span>
                   <span className="font-mono font-bold text-slate-900 bg-slate-200/60 px-2 py-0.5 rounded text-[11px]">
                     {invitationData.employee_id}
                   </span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-slate-400">Invited By:</span>
+                <span className="text-slate-400">{t('invInvitedBy')}</span>
                 <span className="text-slate-700">{invitationData.invited_by}</span>
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Full Name
+                {t('regFullName')}
               </label>
               <input
                 type="text"
@@ -190,7 +192,7 @@ function AcceptInvitationContent() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Create Secure Password
+                {t('invCreatePwd')}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -215,7 +217,7 @@ function AcceptInvitationContent() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Confirm Password
+                {t('rpConfirmPwd')}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />

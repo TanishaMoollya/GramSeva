@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Mail, Clock, RefreshCw, ArrowLeft, ShieldCheck, CheckCircle2, AlertCircle, ExternalLink, Sparkles } from 'lucide-react';
 import { resendAdminChallenge } from '@/lib/api';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function VerifyLoginPage() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   const [challengeData, setChallengeData] = useState<{
     challenge_id?: string;
@@ -81,23 +83,23 @@ export default function VerifyLoginPage() {
 
         {/* Heading & Mandatory Text */}
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mb-2">
-          Verify Your Login
+          {t('vlTitle')}
         </h1>
         <p className="text-sm text-slate-600 leading-relaxed mb-6">
-          We have sent a secure verification link to your registered email address. Please open your inbox and click the link to continue to the GramSeva Administrator Portal.
+          {t('vlDesc')}
         </p>
 
         {/* Masked Email Badge */}
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6 text-center">
           <p className="text-xs uppercase font-bold text-slate-400 tracking-wider mb-1">
-            Verification Sent To
+            {t('vlSentTo')}
           </p>
           <p className="font-mono text-base font-semibold text-gov-primary tracking-wide">
-            {challengeData?.masked_email || 'Loading registered email...'}
+            {challengeData?.masked_email || t('vlLoadingEmail')}
           </p>
           <div className="flex items-center justify-center gap-1.5 mt-2 text-xs text-amber-700">
             <Clock className="w-3.5 h-3.5" />
-            <span>Link expires in <strong>10 minutes</strong> &bull; Single-use only</span>
+            <span>{t('vlExpires')}</span>
           </div>
         </div>
 
@@ -127,10 +129,10 @@ export default function VerifyLoginPage() {
             <RefreshCw className={`w-4 h-4 ${isResending ? 'animate-spin' : ''}`} />
             <span>
               {isResending
-                ? 'Sending fresh challenge...'
+                ? t('vlSending')
                 : cooldown > 0
-                ? `Resend Verification Email (${cooldown}s)`
-                : 'Resend Verification Email'}
+                ? `${t('vlResendWait')} (${cooldown}s)`
+                : t('vlResendWait')}
             </span>
           </button>
 
@@ -139,7 +141,7 @@ export default function VerifyLoginPage() {
             className="w-full py-2.5 px-4 rounded-xl text-slate-500 hover:text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Login</span>
+            <span>{t('vlReturnLogin')}</span>
           </Link>
         </div>
 
@@ -149,16 +151,16 @@ export default function VerifyLoginPage() {
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900">
               <div className="flex items-center gap-1.5 font-bold mb-1 text-amber-800">
                 <Sparkles className="w-4 h-4 text-amber-600" />
-                <span>Academic Demonstration Mode Active</span>
+                <span>{t('vlDemoMode')}</span>
               </div>
               <p className="text-[11px] text-amber-700 mb-2 leading-relaxed">
-                In this local evaluation environment, the email verification link was generated and captured:
+                {t('vlDemoNote')}
               </p>
               <a
                 href={challengeData.dev_verification_url}
                 className="inline-flex items-center gap-1.5 bg-gov-primary hover:bg-blue-900 text-white font-semibold text-xs py-2 px-3 rounded-lg shadow-sm transition"
               >
-                <span>Simulate Clicking Email Link</span>
+                <span>{t('vlSimulateClick')}</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>

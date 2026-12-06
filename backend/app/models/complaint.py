@@ -2,9 +2,10 @@
 Pydantic Schemas for Complaints, Departments, Status History, and Attachments
 """
 from datetime import datetime
-from typing import Optional, List, Literal
+from typing import Optional, List, Literal, Dict, Any
 from pydantic import BaseModel, Field, field_validator
 import re
+import unicodedata
 
 ComplaintStatus = Literal['Submitted', 'Under Review', 'Assigned', 'In Progress', 'Resolved', 'Rejected']
 ComplaintPriority = Literal['Low', 'Medium', 'High', 'Critical']
@@ -38,25 +39,43 @@ class ComplaintBase(BaseModel):
     pincode: Optional[str] = None
     landmark: Optional[str] = None
 
+    # Multilingual Original Message Preservation
+    original_language: Optional[str] = None
+    original_description: Optional[str] = None
+
+    @field_validator("citizen_name")
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        name = re.sub(r'\s+', ' ', v.strip())
+        if not name:
+            raise ValueError("Full Name is required.")
+        for ch in name:
+            cat = unicodedata.category(ch)
+            if not (cat[0] in ("L", "M") or ch in (" ", ".", "'", "-")):
+                raise ValueError("Full Name can only contain letters and spaces (numbers and special symbols are not allowed).")
+        letter_count = sum(1 for ch in name if unicodedata.category(ch).startswith("L"))
+        if letter_count < 2:
+            raise ValueError("Full Name must contain at least 2 letters.")
+        return name
+
     @field_validator("citizen_phone")
     @classmethod
     def validate_phone(cls, v: str) -> str:
-        clean = re.sub(r'[\s\-]', '', v)
-        # Handle 10-digit Indian numbers or with +91
-        if re.match(r'^\+91[6-9]\d{9}$', clean):
+        clean = re.sub(r'[\s\-]', '', v.strip())
+        # Accept +91 followed by exactly 10 digits, or 0 + 10 digits, or raw 10 digits
+        if re.match(r'^\+91\d{10}$', clean):
             return clean
-        elif re.match(r'^[6-9]\d{9}$', clean):
-            return f"+91{clean}"
-        elif re.match(r'^0[6-9]\d{9}$', clean):
+        elif re.match(r'^0\d{10}$', clean):
             return f"+91{clean[1:]}"
-        elif re.match(r'^\+?\d{10,15}$', clean):
-            return clean if clean.startswith('+') else f"+{clean}"
-        raise ValueError("Invalid phone number format. Please provide a valid 10-digit mobile number.")
+        elif re.match(r'^\d{10}$', clean):
+            return f"+91{clean}"
+        raise ValueError("Please provide a valid 10-digit mobile number (numbers only).")
 
 
 class ComplaintCreate(ComplaintBase):
     source: ComplaintSource = 'web'
     image_url: Optional[str] = None
+    confirm_not_duplicate: bool = False
 
 
 class StatusHistoryItem(BaseModel):
@@ -86,6 +105,8 @@ class AISuggestion(BaseModel):
     department: str
     summary: str
     confidence: float = 0.90
+    detected_language: Optional[str] = "en"
+    english_translation: Optional[str] = None
 
 
 class ComplaintResponse(ComplaintBase):
@@ -159,3 +180,48 @@ class DepartmentResponse(BaseModel):
     contact_email: Optional[str] = None
     contact_phone: Optional[str] = None
     is_active: bool = True
+
+
+class DuplicateCheckRequest(BaseModel):
+    category: str = Field(..., description="Complaint category")
+    description: str = Field(..., min_length=1, max_length=2000, description="Complaint description")
+    original_description: Optional[str] = None
+    latitude: Optional[float] = Field(None, ge=-90.0, le=90.0)
+    longitude: Optional[float] = Field(None, ge=-180.0, le=180.0)
+    village_name: Optional[str] = None
+    ward_number: Optional[str] = None
+    address: Optional[str] = None
+    pincode: Optional[str] = None
+    exclude_tracking_id: Optional[str] = None
+
+
+class DuplicateComplaintMatch(BaseModel):
+    complaint_id: str
+    tracking_id: str
+    category: str
+    description: str
+    original_description: Optional[str] = None
+    original_language: Optional[str] = None
+    reported_location: str
+    village_name: str
+    ward_number: str
+    address: str
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    status: str
+    priority: str
+    created_at: str
+    similarity_score: float
+    distance_in_metres: Optional[float] = None
+    category_match_type: Literal['exact', 'related']
+    combined_score: float
+
+
+class DuplicateCheckResponse(BaseModel):
+    duplicate_found: bool
+    matching_complaints: List[DuplicateComplaintMatch] = []
+    similarity_score: float = 0.0
+    distance_in_metres: Optional[float] = None
+    recommendation: str
+    message: str
+    thresholds_used: Dict[str, Any] = {}

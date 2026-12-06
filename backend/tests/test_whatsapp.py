@@ -36,8 +36,13 @@ def test_meta_webhook_verification():
 def test_whatsapp_complete_conversation_flow():
     phone = "+919999888877"
 
-    # Step 1: Citizen says "Hi"
-    r1 = client.post("/api/whatsapp/simulate", json={"phone_number": phone, "message_text": "Hi"})
+    # Step 1: Citizen says "Hi" -> receives welcome buttons, then taps Register a complaint
+    r0 = client.post("/api/whatsapp/simulate", json={"phone_number": phone, "message_text": "Hi"})
+    assert r0.status_code == 200
+    assert r0.json()["current_step"] == "WELCOME"
+    assert len(r0.json()["interactive_options"]) >= 2
+
+    r1 = client.post("/api/whatsapp/simulate", json={"phone_number": phone, "message_text": "CMD_REGISTER"})
     assert r1.status_code == 200
     d1 = r1.json()
     assert d1["current_step"] == "SELECT_CATEGORY"
@@ -50,19 +55,27 @@ def test_whatsapp_complete_conversation_flow():
     assert d2["current_step"] == "ENTER_DESCRIPTION"
     assert "Water supply" in d2["bot_reply"]
 
-    # Step 3: Citizen enters description
+    # Step 3: Citizen enters description -> bot asks optional GPS share
     r3 = client.post("/api/whatsapp/simulate", json={
         "phone_number": phone,
         "message_text": "Borewell motor burnt out, no water in entire street for two days."
     })
     assert r3.status_code == 200
     d3 = r3.json()
-    assert d3["current_step"] == "ENTER_LOCATION"
+    assert d3["current_step"] == "SHARE_GPS_LOCATION"
 
-    # Step 4: Citizen enters location
+    # Step 3b: Citizen skips optional GPS or sends address directly
+    r3b = client.post("/api/whatsapp/simulate", json={
+        "phone_number": phone,
+        "message_text": "CMD_SKIP"
+    })
+    assert r3b.status_code == 200
+    assert r3b.json()["current_step"] == "ENTER_LOCATION"
+
+    # Step 4: Citizen enters location + pincode
     r4 = client.post("/api/whatsapp/simulate", json={
         "phone_number": phone,
-        "message_text": "Harohalli, Ward 1, Behind Primary Health Center"
+        "message_text": "Harohalli, Ward 1, Behind Primary Health Center, 562112"
     })
     assert r4.status_code == 200
     d4 = r4.json()
@@ -84,6 +97,11 @@ def test_whatsapp_complete_conversation_flow():
     })
     assert r6.status_code == 200
     d6 = r6.json()
+    if d6["current_step"] == "DUPLICATE_WARNING":
+        d6 = client.post("/api/whatsapp/simulate", json={
+            "phone_number": phone,
+            "message_text": "CMD_DIFF_ISSUE"
+        }).json()
     assert d6["current_step"] == "CONFIRM_SUBMISSION"
     assert "Shivanna K" in d6["bot_reply"]
 
@@ -105,3 +123,49 @@ def test_whatsapp_complete_conversation_flow():
     })
     assert r_track.status_code == 200
     assert "Submitted" in r_track.json()["bot_reply"]
+
+
+def test_whatsapp_help_and_reset_options():
+    """Verify Help & Reset options are present in interactive menus and handle mid-flow reset/help."""
+    phone = "9845099887"
+
+    # 1. Welcome menu includes Help and Reset
+    r_hi = client.post("/api/whatsapp/simulate", json={
+        "phone_number": phone,
+        "message_text": "Hi",
+    })
+    assert r_hi.status_code == 200
+    d_hi = r_hi.json()
+    option_ids = [opt["id"] for opt in d_hi["interactive_options"]]
+    assert "CMD_HELP" in option_ids
+    assert "CMD_RESET" in option_ids
+
+    # 2. Trigger Help command
+    r_help = client.post("/api/whatsapp/simulate", json={
+        "phone_number": phone,
+        "message_text": "CMD_HELP",
+    })
+    assert r_help.status_code == 200
+    d_help = r_help.json()
+    assert d_help["current_step"] == "WELCOME"
+    assert "Help" in d_help["bot_reply"]
+    help_option_ids = [opt["id"] for opt in d_help["interactive_options"]]
+    assert "CMD_HELP" in help_option_ids
+    assert "CMD_RESET" in help_option_ids
+
+    # 3. Start registration then trigger mid-flow Reset (preserving language)
+    client.post("/api/whatsapp/simulate", json={
+        "phone_number": phone,
+        "message_text": "CMD_REGISTER",
+    })
+    r_reset = client.post("/api/whatsapp/simulate", json={
+        "phone_number": phone,
+        "message_text": "CMD_RESET",
+    })
+    assert r_reset.status_code == 200
+    d_reset = r_reset.json()
+    assert d_reset["current_step"] == "WELCOME"
+    assert "Reset" in d_reset["bot_reply"]
+    reset_option_ids = [opt["id"] for opt in d_reset["interactive_options"]]
+    assert "CMD_HELP" in reset_option_ids
+    assert "CMD_RESET" in reset_option_ids

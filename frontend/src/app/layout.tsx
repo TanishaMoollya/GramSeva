@@ -5,7 +5,7 @@ import Footer from '@/components/Footer';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 
 export const metadata: Metadata = {
-  title: 'GramSeva — AI-Powered Public Grievance Management System',
+  title: 'GramSeva — AI-Assisted Public Grievance Management System',
   description: 'Modern public grievance redressal portal for Gram Panchayats with Web, WhatsApp & Gemini AI integration.',
 };
 

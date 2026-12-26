@@ -3,12 +3,27 @@ Tests for Multilingual (Kannada & English), Voice Accessibility,
 and Citizen Input Validation in GramSeva.
 """
 import io
+import re
 import wave
 from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 from backend.app.main import app
+from backend.app.services.email_service import get_email_outbox
 
 client = TestClient(app)
+
+
+def _get_citizen_headers(email: str, full_name: str, phone: str) -> dict:
+    r_req = client.post(
+        "/api/auth/citizen/request-otp",
+        json={"mode": "register", "email": email, "full_name": full_name, "phone": phone},
+    )
+    assert r_req.status_code == 200
+    m = re.search(r"\b(\d{6})\b", get_email_outbox()[-1]["text"])
+    assert m
+    r_ver = client.post("/api/auth/citizen/verify-otp", json={"email": email, "otp": m.group(1)})
+    assert r_ver.status_code == 200
+    return {"Authorization": f"Bearer {r_ver.json()['access_token']}"}
 
 
 def _make_wav_bytes() -> bytes:
@@ -22,9 +37,12 @@ def _make_wav_bytes() -> bytes:
 
 
 def test_citizen_name_and_phone_validation():
+    headers = _get_citizen_headers("validation.tester@gmail.com", "Tanisha M", "9845123456")
+
     # Reject numeric citizen name
     resp_bad_name = client.post(
         "/api/complaints",
+        headers=headers,
         json={
             "citizen_name": "9373884",
             "citizen_phone": "+919845123456",
@@ -40,6 +58,7 @@ def test_citizen_name_and_phone_validation():
     # Reject alphabetic / non-10-digit phone
     resp_bad_phone = client.post(
         "/api/complaints",
+        headers=headers,
         json={
             "citizen_name": "Tanisha",
             "citizen_phone": "+91tanisha",
@@ -55,6 +74,7 @@ def test_citizen_name_and_phone_validation():
     # Reject 8-digit phone even with +91 prefix
     resp_short_phone = client.post(
         "/api/complaints",
+        headers=headers,
         json={
             "citizen_name": "Tanisha",
             "citizen_phone": "+9198451234",

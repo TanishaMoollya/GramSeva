@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GramSeva — Complete System &amp; Presentation Guide</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #0d6e4e;
+      --accent-light: #ecfdf5;
+      --amber: #b45309;
+      --amber-light: #fffbeb;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-50: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--slate-900);
+      background: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .page-container {
+      max-width: 1020px;
+      margin: 24px auto;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0d6e4e 100%);
+      color: #ffffff;
+      padding: 36px 40px;
+    }
+
+    .hero .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px 0;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 14px;
+      max-width: 780px;
+    }
+
+    .toc {
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 18px 40px;
+    }
+
+    .toc-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate-500);
+      margin-bottom: 8px;
+    }
+
+    .toc-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toc-grid a {
+      text-decoration: none;
+      color: var(--primary);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 28px 40px 44px;
+    }
+
+    section {
+      margin-bottom: 34px;
+      page-break-inside: avoid;
+    }
+
+    h2 {
+      font-size: 20px;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 6px;
+      margin: 26px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2 .sec-num {
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    h3 {
+      font-size: 15px;
+      color: var(--slate-900);
+      margin: 16px 0 6px;
+    }
+
+    p {
+      color: var(--slate-700);
+      margin: 6px 0 10px;
+    }
+
+    ul, ol {
+      color: var(--slate-700);
+      margin: 6px 0 12px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .card {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .card h4 {
+      margin: 0 0 6px 0;
+      font-size: 13.5px;
+      color: var(--primary);
+    }
+
+    .callout {
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .callout-blue {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+
+    .callout-green {
+      background: var(--accent-light);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .callout-amber {
+      background: var(--amber-light);
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      border: 1px solid var(--slate-200);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--slate-900);
+      font-weight: 700;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+      line-height: 1.48;
+      margin: 10px 0 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .flow-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .flow-box {
+      background: #ffffff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .flow-box small {
+      display: block;
+      font-weight: 500;
+      color: var(--slate-500);
+      font-size: 10.5px;
+      margin-top: 2px;
+    }
+
+    .flow-arrow {
+      font-weight: 800;
+      color: var(--slate-500);
+      font-size: 16px;
+    }
+
+    .tree {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    .screenshot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+
+    .shot-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      page-break-inside: avoid;
+    }
+
+    .shot-card.full-width {
+      grid-column: span 2;
+    }
+
+    .shot-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-bottom: 1px solid var(--slate-200);
+      background: #f8fafc;
+    }
+
+    .shot-card .shot-caption {
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: var(--slate-700);
+      background: var(--slate-50);
+    }
+
+    .shot-card .shot-caption strong {
+      display: block;
+      color: var(--primary);
+      font-size: 12.5px;
+      margin-bottom: 2px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        font-size: 12px;
+      }
+      .page-container {
+        margin: 0;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .hero {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      pre, .tree, .card, .callout, th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .toc {
+        display: none;
+      }
+      pre, .card, table {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <div class="hero">
+      <div class="badge">Final Presentation &amp; Technical Reference</div>
+      <h1>GramSeva — AI-Powered Public Grievance Redressal System</h1>
+      <p>
+        Simple, presentation-ready guide explaining how the entire system works: Architecture, Multilingual Web &amp; WhatsApp Intake, Voice Accessibility, Duplicate Complaint Detection, AI Priority Classification, Admin/Officer Governance, Project Structure &amp; Core Code Snippets.
+      </p>
+    </div>
+
+    <div class="toc">
+      <div class="toc-title">Quick Navigation</div>
+      <div class="toc-grid">
+        <a href="#sec1">1. System Overview</a>
+        <a href="#sec2">2. Tech Stack</a>
+        <a href="#sec3">3. Project Structure &amp; Key Files</a>
+        <a href="#sec4">4. Duplicate Detection + Code</a>
+        <a href="#sec5">5. AI Priority Classification + Code</a>
+        <a href="#sec6">6. End-to-End Workflows</a>
+        <a href="#sec7">7. Database &amp; API Reference</a>
+        <a href="#sec8">8. Application Screenshots</a>
+        <a href="#sec9">9. Presentation &amp; Viva Q&amp;A</a>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 1 -->
+      <section id="sec1">
+        <h2><span class="sec-num">01</span> What Is GramSeva? (Simple Overview for Presentation)</h2>
+        <p>
+          <strong>GramSeva</strong> is a digital public grievance reporting and resolution portal designed specifically for Indian <strong>Gram Panchayats</strong>. Rural citizens often struggle to report broken streetlights, burst water pipes, garbage heaps, or damaged roads due to paperwork, office visits, language barriers, and difficulty typing on smartphones.
+        </p>
+
+        <div class="card-grid">
+          <div class="card">
+            <h4>Problems Solved</h4>
+            <ul>
+              <li>Manual paper complaints get delayed or lost with no tracking ID.</li>
+              <li>Language and typing barriers stop rural/elderly citizens from filing issues.</li>
+              <li>Multiple citizens report the exact same problem, creating duplicate officer visits.</li>
+              <li>No transparent proof showing whether field work was actually finished.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>How GramSeva Solves Them</h4>
+            <ul>
+              <li><strong>Two Easy Channels:</strong> Bilingual Web Portal (English &amp; Kannada) + WhatsApp Business Chatbot.</li>
+              <li><strong>Voice Input:</strong> Citizens speak in Kannada or English; speech converts to editable text.</li>
+              <li><strong>Smart AI Routing:</strong> Gemini AI + rule fallback sets Category, Priority, and Department.</li>
+              <li><strong>Duplicate Detection:</strong> Haversine GPS proximity + TF-IDF cosine similarity prevents duplicates.</li>
+              <li><strong>Proof-Based Closure:</strong> Officers upload resolution photos visible on the citizen tracking page.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="flow-diagram">
+          <div class="flow-box">1. Citizen Files Issue<small>Web / WhatsApp / Voice</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">2. Duplicate Check<small>Category + 100m + TF-IDF</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">3. AI Classification<small>Category, Priority, Dept</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">4. Admin / Officer Action<small>Verify, Assign, Resolve</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">5. Citizen Tracking<small>Live Timeline + Photo Proof</small></div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="sec2">
+        <h2><span class="sec-num">02</span> Complete Technology Stack</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Technology Used</th>
+              <th>Role in GramSeva</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Frontend UI</strong></td>
+              <td>Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS</td>
+              <td>Responsive citizen portal, bilingual English/Kannada UI, Admin &amp; Officer dashboards, WhatsApp simulator.</td>
+            </tr>
+            <tr>
+              <td><strong>Maps &amp; Charts</strong></td>
+              <td>Leaflet + React-Leaflet (OpenStreetMap Nominatim), Recharts, Lucide Icons</td>
+              <td>Interactive map pin picker, reverse geocoding into District/Taluk/Village/Pincode, Admin GIS map &amp; analytics.</td>
+            </tr>
+            <tr>
+              <td><strong>Backend API</strong></td>
+              <td>Python 3.12, FastAPI, Pydantic v2, Uvicorn</td>
+              <td>REST APIs, input validation, business logic, RBAC JWT authentication, WhatsApp webhook state machine.</td>
+            </tr>
+            <tr>
+              <td><strong>Database</strong></td>
+              <td>Supabase PostgreSQL (+ In-Memory Demo Store fallback)</td>
+              <td>Stores complaints, status timelines, attachments, departments, admins, officers, and audit logs.</td>
+            </tr>
+            <tr>
+              <td><strong>AI &amp; Speech</strong></td>
+              <td>Google Gemini API (<code>google-genai</code>) + Heuristic Fallback + Whisper/Web Speech</td>
+              <td>Complaint classification, priority detection, English/Kannada translation, voice-to-text transcription.</td>
+            </tr>
+            <tr>
+              <td><strong>Duplicate Engine</strong></td>
+              <td>Pure Python: Haversine Formula + Smooth TF-IDF Cosine Similarity</td>
+              <td>Detects nearby similar active grievances within 100m and &ge; 75% text similarity without external AI cost.</td>
+            </tr>
+            <tr>
+              <td><strong>Messaging &amp; Media</strong></td>
+              <td>Meta WhatsApp Cloud API, Cloudinary / Local <code>/uploads</code></td>
+              <td>Two-way WhatsApp chatbot (text, voice notes, GPS pin, interactive buttons) &amp; photo proof hosting.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="sec3">
+        <h2><span class="sec-num">03</span> Project Structure &amp; Important Files</h2>
+        <div class="tree">GramSeva/
+├── backend/
+│   ├── run.py                          # Starts Uvicorn FastAPI server on port 8000
+│   ├── requirements.txt                # FastAPI, Supabase, google-genai, pytest, httpx
+│   ├── app/
+│   │   ├── main.py                     # FastAPI app entrypoint, CORS, static /uploads, routers
+│   │   ├── config.py                   # Pydantic environment settings (.env)
+│   │   ├── database.py                 # Supabase client + in-memory demo fallback + tracking ID generator
+│   │   ├── dependencies.py             # JWT verification &amp; Admin/Officer RBAC guards
+│   │   ├── models/
+│   │   │   ├── complaint.py            # Validation schemas (name, 10-digit phone, duplicate check DTOs)
+│   │   │   └── whatsapp.py             # Meta WhatsApp webhook &amp; simulator schemas
+│   │   ├── routers/
+│   │   │   ├── complaints.py           # Submit, check-duplicate, per-complaint check, list, track, assign, status
+│   │   │   ├── ai.py                   # /api/ai/classify &amp; /api/ai/transcribe (voice STT)
+│   │   │   ├── whatsapp.py             # Meta webhook &amp; /api/whatsapp/simulate + simulate-voice
+│   │   │   ├── auth.py                 # 3-role login, CAPTCHA, email challenge, officer registration
+│   │   │   ├── departments.py          # Department list API
+│   │   │   ├── analytics.py            # Dashboard metrics &amp; CSV export
+│   │   │   └── upload.py               # Photo upload (Cloudinary or local /uploads)
+│   │   └── services/
+│   │       ├── duplicate_service.py    # Haversine + TF-IDF Cosine duplicate complaint engine
+│   │       ├── gemini_service.py       # Gemini LLM + bilingual heuristic classifier &amp; priority engine
+│   │       ├── speech_service.py       # Whisper / Gemini Multimodal audio transcription (KN &amp; EN)
+│   │       ├── complaint_service.py    # Core grievance persistence, hydration &amp; notifications
+│   │       ├── whatsapp_service.py     # Multilingual WhatsApp bot state machine + duplicate warning
+│   │       ├── admin_auth_service.py   # Secure auth, invitations, officer approvals
+│   │       ├── security.py             # Password hashing &amp; JWT helpers
+│   │       ├── upload_service.py       # Image upload handler
+│   │       └── email_service.py        # Verification email sender
+│   └── tests/                          # 37 automated pytest unit &amp; integration tests
+│       ├── test_duplicate_detection.py # Scenarios 1–7, edge cases, WhatsApp &amp; Admin/Officer checks
+│       ├── test_multilingual_voice.py  # Validation, Kannada AI, voice STT, Kannada WhatsApp
+│       ├── test_whatsapp.py            # Meta webhook, full flow, Help/Reset commands
+│       ├── test_complaints.py          # Submit, track, assign, status, analytics
+│       ├── test_ai.py                  # AI classifier &amp; fallback tests
+│       └── test_admin_auth.py          # 3-role RBAC &amp; challenge auth tests
+├── frontend/src/
+│   ├── app/
+│   │   ├── page.tsx                    # Citizen Homepage + Quick Tracking Lookup
+│   │   ├── register/page.tsx           # Bilingual complaint form, map auto-fill, voice, duplicate modal
+│   │   ├── track/page.tsx              # Public tracking timeline + proof viewer
+│   │   ├── whatsapp/page.tsx           # Interactive WhatsApp Web Simulator (text, voice, GPS, buttons)
+│   │   └── admin/
+│   │       ├── page.tsx                # Main Admin CRM (Registry, Analytics, GIS Map, Officers, Admins)
+│   │       ├── department/page.tsx     # Department Officer isolated resolution dashboard
+│   │       └── login/page.tsx          # Role-selection login (+ verify/forgot/reset/invite subpages)
+│   ├── components/
+│   │   ├── DuplicateWarningModal.tsx   # Citizen warning: "Same Issue" vs "Different Issue"
+│   │   ├── AdminDuplicateCheckPanel.tsx# Admin/Officer "Duplicate vs New Issue" verification card
+│   │   ├── ComplaintMap.tsx            # Interactive Leaflet map picker &amp; GIS markers
+│   │   ├── VoiceInputButton.tsx        # Microphone recorder -> /api/ai/transcribe
+│   │   ├── ImageUpload.tsx             # Drag-drop / camera photo uploader
+│   │   └── Navbar.tsx / Footer.tsx     # Navigation &amp; EN/KN language switcher
+│   ├── i18n/
+│   │   ├── LanguageContext.tsx         # Global EN/KN React context
+│   │   └── translations.ts             # Complete English &amp; Kannada UI dictionary
+│   ├── data/karnatakaLocations.ts      # Karnataka Districts &amp; Taluks dataset
+│   └── lib/api.ts                      # Typed frontend API client
+└── database/                           # SQL migrations (01_schema.sql .. 06_location_columns.sql)</div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="sec4" class="page-break">
+        <h2><span class="sec-num">04</span> How Duplicate Complaint Detection Works (Core Logic + Code)</h2>
+        <p>
+          <strong>Goal:</strong> Stop multiple citizens from accidentally flooding Gram Panchayat officers with duplicate complaints for the exact same ongoing problem — while never blocking legitimate separate complaints or exposing other citizens' personal details (name/phone).
+        </p>
+
+        <div class="callout callout-blue">
+          <strong>Key Design Rule:</strong> Duplicate detection NEVER relies on location alone or description alone. It checks <strong>three mandatory signals</strong> together against active/unresolved complaints (<code>Submitted</code>, <code>Under Review</code>, <code>Assigned</code>, <code>In Progress</code>, <code>Pending</code>, <code>Reopened</code>), ignoring <code>Resolved</code>, <code>Rejected</code>, and <code>Closed</code> records.
+        </div>
+
+        <h3>The 5 Steps Inside <code>duplicate_service.py</code></h3>
+        <ol>
+          <li><strong>Filter Active Records Only:</strong> Queries non-PII columns from Supabase <code>complaints</code> (never selecting <code>citizen_name</code> or <code>citizen_phone</code>) and excludes resolved/rejected/closed tickets.</li>
+          <li><strong>Signal 1 — Category Check (<code>check_category_match</code>):</strong> Allows exact category match (score <code>1.0</code>), closely related categories (e.g., <code>Garbage collection</code> &harr; <code>Drainage and sanitation</code> = <code>0.85</code>), or matching <code>ai_category</code>. Unrelated categories are skipped immediately.</li>
+          <li><strong>Signal 2 — Location Proximity (<code>haversine_distance_metres</code>):</strong> If both complaints have GPS pins, computes great-circle distance in metres and enforces <code>distance &le; 100.0m</code>. If GPS is missing, uses a strict structured fallback requiring matching <code>village_name</code> + (matching <code>ward_number</code> or address token overlap).</li>
+          <li><strong>Signal 3 — Text Similarity (<code>normalize_description</code> + <code>compute_text_similarity</code>):</strong> Cleans stopwords, runs suffix stemming, maps civic synonyms (e.g., <em>trash/waste &rarr; garbage</em>, <em>not working/dysfunctional &rarr; broken</em>) and Kannada civic terms, then computes smooth <strong>TF-IDF Cosine Similarity</strong> blended with IDF-weighted term containment (requiring <code>&ge; 0.75</code> with GPS, or <code>&ge; 0.80</code> without GPS). Short single-concept inputs (like <code>"not working"</code>) require near-exact cosine match, while junk words under 10 chars return <code>insufficient_description</code>.</li>
+          <li><strong>Combined Ranking &amp; Three-Channel Action:</strong> Computes <code>combined_score = 0.45*text + 0.35*location + 0.20*category</code> and triggers:
+            <ul>
+              <li><strong>Web Citizen (<code>/register</code>):</strong> Opens <code>DuplicateWarningModal</code> before saving with <em>"This is the same issue"</em> (shows existing ticket without creating a new one) vs <em>"This is a different issue"</em> (requires confirmation checkbox to submit).</li>
+              <li><strong>WhatsApp Bot (<code>whatsapp_service.py</code>):</strong> Pauses at <code>DUPLICATE_WARNING</code> with <code>✅ Same Issue</code> and <code>🆕 Different Issue</code> interactive buttons.</li>
+              <li><strong>Admin &amp; Department Officers:</strong> <code>GET /api/complaints/{id}/duplicate-check</code> powers <code>AdminDuplicateCheckPanel</code> inside both dashboards to reject duplicates in one click or verify as a new issue.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <h3>Code Snippet 1: Haversine Distance Formula (<code>backend/app/services/duplicate_service.py</code>)</h3>
+<pre>def haversine_distance_metres(lat1: float, lon1: float, lat2: float, lon2: float) -&gt; float:
+    earth_radius_m = 6371000.0  # Earth mean radius in metres
+    phi1 = math.radians(lat1)
+    phi2 = math.radians(lat2)
+    d_phi = math.radians(lat2 - lat1)
+    d_lambda = math.radians(lon2 - lon1)
+
+    a = (
+        math.sin(d_phi / 2.0) ** 2
+        + math.cos(phi1) * math.cos(phi2) * (math.sin(d_lambda / 2.0) ** 2)
+    )
+    a = min(1.0, max(0.0, a))
+    c = 2.0 * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
+    return round(earth_radius_m * c, 2)</pre>
+
+        <h3>Code Snippet 2: Text Normalization + TF-IDF Cosine Similarity (<code>duplicate_service.py</code>)</h3>
+<pre>def compute_text_similarity(text_a: str, text_b: str, corpus_texts: Optional[List[str]] = None) -&gt; float:
+    tokens_a = normalize_description(text_a)  # stopword removal, stemming, civic synonyms, Kannada keywords
+    tokens_b = normalize_description(text_b)
+    if not tokens_a or not tokens_b:
+        return 0.0
+
+    # Smooth sklearn-style IDF across active complaint corpus
+    docs_tokens = [tokens_a, tokens_b] + [normalize_description(t) for t in (corpus_texts or []) if normalize_description(t)]
+    num_docs = len(docs_tokens)
+    df = {}
+    for doc in docs_tokens:
+        for term in set(doc):
+            df[term] = df.get(term, 0) + 1
+    idf = {term: math.log((1.0 + num_docs) / (1.0 + freq)) + 1.0 for term, freq in df.items()}
+
+    # Build sublinear TF-IDF vectors (unigrams + light bigrams) &amp; compute cosine similarity
+    def build_vec(tokens):
+        tf = {}
+        for tok in tokens:
+            tf[tok] = tf.get(tok, 0) + 1
+        for i in range(len(tokens) - 1):
+            if tokens[i] != tokens[i + 1]:
+                bg = f"{tokens[i]}_{tokens[i + 1]}"
+                tf[bg] = tf.get(bg, 0) + 1
+        return {
+            t: (1.0 + math.log(cnt)) * idf.get(t, math.log(1.0 + num_docs) + 1.0) * (0.20 if "_" in t else 1.0)
+            for t, cnt in tf.items()
+        }
+
+    vec_a, vec_b = build_vec(tokens_a), build_vec(tokens_b)
+    norm_a = math.sqrt(sum(v * v for v in vec_a.values()))
+    norm_b = math.sqrt(sum(v * v for v in vec_b.values()))
+    cosine = sum(vec_a[t] * vec_b[t] for t in (set(vec_a) &amp; set(vec_b))) / (norm_a * norm_b)
+
+    # Containment helps brief reports match detailed reports (only when both have &gt;= 2 unique tokens)
+    if len(set(tokens_a)) &gt;= 2 and len(set(tokens_b)) &gt;= 2:
+        shared_idf = sum(idf.get(t, 1.0) for t in (set(tokens_a) &amp; set(tokens_b)))
+        min_idf = min(sum(idf.get(t, 1.0) for t in set(tokens_a)), sum(idf.get(t, 1.0) for t in set(tokens_b)))
+        containment = shared_idf / min_idf if min_idf &gt; 0 else 0.0
+    else:
+        containment = cosine
+
+    return round(min(1.0, max(0.0, 0.65 * cosine + 0.35 * containment)), 4)</pre>
+
+        <h3>Code Snippet 3: FastAPI Endpoints (<code>backend/app/routers/complaints.py</code>)</h3>
+<pre>@router.post("/check-duplicate", response_model=DuplicateCheckResponse)
+def check_duplicate_complaint(req: DuplicateCheckRequest):
+    return duplicate_service.check_duplicate(
+        category=req.category, description=req.description,
+        original_description=req.original_description,
+        latitude=req.latitude, longitude=req.longitude,
+        village_name=req.village_name, ward_number=req.ward_number,
+        address=req.address, pincode=req.pincode,
+        exclude_tracking_id=req.exclude_tracking_id,
+    )
+
+@router.get("/{complaint_id}/duplicate-check", response_model=DuplicateCheckResponse)
+def check_existing_complaint_duplicate(complaint_id: str, current_admin = Depends(get_optional_admin)):
+    comp = complaint_service.get_complaint_by_id(complaint_id)
+    return duplicate_service.check_duplicate(
+        category=comp.category, description=comp.description,
+        latitude=comp.latitude, longitude=comp.longitude,
+        village_name=comp.village_name, ward_number=comp.ward_number,
+        address=comp.address, pincode=comp.pincode,
+        exclude_tracking_id=comp.tracking_id,  # Never matches itself!
+    )</pre>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="sec5" class="page-break">
+        <h2><span class="sec-num">05</span> Is an AI Algorithm Used for Priority Classification?</h2>
+        <div class="callout callout-green">
+          <strong>Direct Answer for Judges:</strong> <strong>Yes!</strong> GramSeva uses a <strong>Hybrid AI Architecture</strong> inside <code>backend/app/services/gemini_service.py</code>:
+          <br />1. <strong>Primary Engine — Google Gemini Large Language Model (LLM)</strong> via the official <code>google-genai</code> SDK (structured JSON output, <code>temperature = 0.1</code>, with automatic failover across <code>settings.GEMINI_MODEL</code> &rarr; <code>gemini-3.5-flash-lite</code> &rarr; <code>gemini-3.6-flash</code> &rarr; <code>gemini-3.8-flash</code>).
+          <br />2. <strong>Resilient Backup Engine — Bilingual Heuristic Rule Classifier</strong> (<code>_keyword_heuristic_classifier</code>) that runs automatically with zero downtime if the Gemini API key is missing, rate-limited, or offline.
+        </div>
+
+        <h3>What Does the AI Classifier Predict?</h3>
+        <ul>
+          <li><strong>Priority Level:</strong> Strictly one of <code>Low</code>, <code>Medium</code>, <code>High</code>, or <code>Critical</code>.</li>
+          <li><strong>Category:</strong> One of the 6 Gram Panchayat categories (<code>Streetlight issues</code>, <code>Garbage collection</code>, <code>Potholes and road damage</code>, <code>Water supply</code>, <code>Drainage and sanitation</code>, <code>Other public issues</code>).</li>
+          <li><strong>Target Department:</strong> <code>Sanitation</code>, <code>Public Works</code>, <code>Water Supply</code>, <code>Electricity</code>, or <code>General Administration</code>.</li>
+          <li><strong>Language &amp; Translation:</strong> Detects <code>en</code> or <code>kn</code> (Kannada / Kanglish), produces an accurate English translation (while saving the original Kannada message untouched), writes a concise 1–2 sentence summary, and returns a confidence score (<code>0.50 – 0.99</code>).</li>
+          <li><strong>Human-in-the-Loop Override:</strong> Main Admins can review and override AI suggestions anytime via <code>PATCH /api/complaints/{id}/ai-override</code>.</li>
+        </ul>
+
+        <h3>Priority Classification Rules in Heuristic Fallback (<code>backend/app/services/gemini_service.py</code>)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Priority Level</th>
+              <th>Trigger Keywords / Context (English &amp; Kannada)</th>
+              <th>Real Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Critical</strong></td>
+              <td><code>accident, burst, electric shock, danger, urgent, immediate, flood, emergency, dead animal, ತುರ್ತು, ಅಪಾಯ, ಅಪಘಾತ, ಶಾಕ್, ಪ್ರವಾಹ, ಒಡೆದಿದೆ</code></td>
+              <td>Main drinking water pipeline burst flooding the road; hanging live electric wire.</td>
+            </tr>
+            <tr>
+              <td><strong>High</strong></td>
+              <td><code>hospital, school, children, unsafe, dark, 3 days, week, overflow, crater, severe, ಶಾಲೆ, ಆಸ್ಪತ್ರೆ, ಮಕ್ಕಳು, ಕತ್ತಲೆ</code> (or Streetlight / Water / Road default)</td>
+              <td>Streetlights off near Primary School for 10 days making evening walk unsafe for children.</td>
+            </tr>
+            <tr>
+              <td><strong>Medium</strong></td>
+              <td>Standard civic maintenance issues without safety hazards or prolonged outages</td>
+              <td>Regular garbage bin uncollected in residential cross street.</td>
+            </tr>
+            <tr>
+              <td><strong>Low</strong></td>
+              <td><code>minor, request, suggestion, slow, ಸಣ್ಣ, ಮನವಿ</code></td>
+              <td>Minor request to trim roadside weeds or repaint faded signage.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Code Snippet: Gemini AI + Automatic Heuristic Fallback (<code>gemini_service.py</code>)</h3>
+<pre>async def classify_complaint_ai(description: str, citizen_category: str = "Other public issues") -&gt; Dict[str, Any]:
+    detected_lang = _detect_language(description)
+    if not settings.is_gemini_configured:
+        res = _keyword_heuristic_classifier(description, citizen_category)
+        res["detected_language"] = detected_lang
+        res["english_translation"] = description
+        return res
+
+    try:
+        from google import genai
+        client = genai.Client(api_key=settings.GEMINI_API_KEY)
+        for model_name in unique_models:  # e.g. gemini-3.5-flash-lite -&gt; gemini-3.6-flash -&gt; gemini-3.8-flash
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=f'Grievance Description: "{description}"\nCitizen Selected Category: "{citizen_category}"',
+                    config={
+                        "system_instruction": system_instruction,
+                        "response_mime_type": "application/json",
+                        "temperature": 0.1,
+                    },
+                )
+                data = json.loads(response.text.strip())
+                return {
+                    "category": data["category"] if data.get("category") in ALLOWED_CATEGORIES else citizen_category,
+                    "priority": data["priority"] if data.get("priority") in ALLOWED_PRIORITIES else "Medium",
+                    "department": data["department"] if data.get("department") in ALLOWED_DEPARTMENTS else "General Administration",
+                    "summary": data.get("summary") or description[:120],
+                    "confidence": float(data.get("confidence", 0.92)),
+                    "detected_language": data.get("detected_language", detected_lang),
+                    "english_translation": (data.get("english_translation") or description).strip(),
+                }
+            except Exception:
+                continue
+        raise RuntimeError("All candidate Gemini models failed")
+    except Exception:
+        # Guaranteed zero-crash fallback if API fails or times out
+        return _keyword_heuristic_classifier(description, citizen_category)</pre>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="sec6" class="page-break">
+        <h2><span class="sec-num">06</span> All System Features &amp; End-to-End Workflows</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>1. Bilingual Portal &amp; Accessibility (EN / ಕನ್ನಡ)</h4>
+            <ul>
+              <li>One-click <strong>English &harr; ಕನ್ನಡ (Kannada)</strong> switcher in the Navbar powered by React <code>LanguageContext</code> &amp; <code>translations.ts</code> across every page, form, error message, admin CRM, and tracking screen.</li>
+              <li>Clean homepage (<code>/</code>) with 6 civic category quick-launch cards, 4-step workflow guide, Quick Tracking ID lookup, and WhatsApp bot shortcut.</li>
+              <li>Mobile-responsive government-portal design built with Tailwind CSS.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>2. Smart Citizen Registration &amp; Validation (<code>/register</code>)</h4>
+            <ul>
+              <li>Strict real-time validation: letters-only <strong>Full Name</strong> (English &amp; Kannada Unicode letters allowed, numbers blocked), exact <strong>10-digit mobile number</strong>, and <strong>6-digit Pincode</strong> with inline alerts.</li>
+              <li><strong>Interactive Map + GPS Auto-Fill:</strong> Tapping/dragging the Leaflet map pin, clicking Search, or clicking <em>+ Use my current location</em> queries OpenStreetMap Nominatim to automatically fill editable District, Taluk, Village/GP, Ward, Pincode, and Address fields.</li>
+              <li><strong>Photo Evidence Upload:</strong> Drag-and-drop or mobile camera capture saved via Cloudinary CDN or local <code>/uploads</code> storage.</li>
+              <li>Runs <code>POST /api/complaints/check-duplicate</code> <strong>before</strong> generating any Tracking ID.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>3. Voice-Based Complaint Registration (Portal &amp; WhatsApp)</h4>
+            <ul>
+              <li>Microphone button (<code>VoiceInputButton.tsx</code>) beside the description field records Kannada or English speech and calls <code>POST /api/ai/transcribe</code> (with browser Web Speech API fallback).</li>
+              <li><code>speech_service.py</code> supports optional <code>faster-whisper</code> / OpenAI Whisper and defaults to Gemini Multimodal Audio transcription.</li>
+              <li>Preserves the citizen's <strong>original Kannada voice transcript</strong> while storing the clean English translation and allowing citizens to review &amp; edit text before submission.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>4. Multilingual WhatsApp Bot (<code>/whatsapp</code> &amp; Meta Webhook)</h4>
+            <ul>
+              <li>Works with both live <strong>Meta WhatsApp Cloud API</strong> (<code>/api/whatsapp/webhook</code>) and the interactive <strong>Web Simulator</strong> (<code>/api/whatsapp/simulate</code>).</li>
+              <li>Rural &amp; elderly-friendly tap-to-select lists &amp; reply buttons in Kannada &amp; English, with universal <strong>Help (<code>CMD_HELP</code>)</strong> and <strong>Reset (<code>CMD_RESET</code>)</strong> options at every step.</li>
+              <li>Supports voice notes (saved as complaint description + auto-categorized), built-in WhatsApp <strong>Share Location</strong> pin, Village/Ward/Address/Pincode collection, photo evidence, pre-submit <code>DUPLICATE_WARNING</code>, and <code>TRACK GS-YYYY-XXXX</code> status checks.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>5. Three-Role RBAC Authentication (<code>/admin/login</code>)</h4>
+            <ul>
+              <li><strong>5-Character CAPTCHA Protection:</strong> Generated by <code>GET /api/auth/captcha</code> to prevent automated brute-force logins.</li>
+              <li><strong>Main Admin (Panchayat Development Officer):</strong> Two-stage security — password login triggers a single-use email verification link (<code>/admin/verify-login</code>).</li>
+              <li><strong>Department Officer Self-Registration &amp; Approval:</strong> Officers register for their department, verify email, and require Main Admin approval before signing in.</li>
+              <li>Supports secure admin invitations (<code>/accept-invitation</code>), forgot/reset password tokens, suspend/reactivate controls, and security audit logs.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>6. Main Admin CRM, Analytics &amp; GIS Map (<code>/admin</code>)</h4>
+            <ul>
+              <li><strong>Grievance Registry:</strong> Search by ID/name/phone, filter by status, category, department, source (Web/WhatsApp), priority, and sort.</li>
+              <li><strong>Analytics &amp; CSV Export:</strong> Interactive Recharts visualizations (Category breakdown, Department workload, Priority &amp; Source split, Monthly Trends) + one-click CSV download (<code>GET /api/analytics/export-csv</code>).</li>
+              <li><strong>GIS Map View:</strong> Visualizes geocoded complaints across Gram Panchayat wards with status pins.</li>
+              <li><strong>Management Actions:</strong> Inspect Duplicate vs. New Issue panel, override Gemini AI suggestions, assign Department &amp; Field Officer, approve/manage Officers &amp; Admins.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>7. Department Officer Dashboard (<code>/admin/department</code>)</h4>
+            <ul>
+              <li><strong>Strict Jurisdiction Isolation:</strong> Backend RBAC enforces that officers see and update <em>only</em> grievances assigned to their department (returns HTTP <code>403</code> for cross-department access).</li>
+              <li>Includes the <strong>Duplicate vs. New Issue Verification</strong> panel (one-click <em>Mark as Duplicate &amp; Prepare Rejection</em> or <em>Confirm as New Issue</em>).</li>
+              <li>Updates status (<code>In Progress</code> / <code>Resolved</code> / <code>Rejected</code>), attaches field resolution remarks &amp; verified <strong>Resolution Proof Photo</strong>, and optionally dispatches an instant WhatsApp alert to the citizen.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>8. Public Tracking &amp; Proof Verification (<code>/track</code>)</h4>
+            <ul>
+              <li>Citizens track any complaint via unique ID (<code>GS-YYYY-XXXX</code>) and optional registered mobile verification.</li>
+              <li>5-stage visual timeline stepper: <code>Submitted</code> &rarr; <code>Under Review</code> &rarr; <code>Assigned</code> &rarr; <code>In Progress</code> &rarr; <code>Resolved</code> (or <code>Rejected</code>).</li>
+              <li>Displays Google Maps link, citizen photo upload, preserved Kannada original text, timestamped officer remarks, and verified resolution proof photograph.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Code Snippet 4: Strict Citizen Input Validation (<code>backend/app/models/complaint.py</code>)</h3>
+<pre>@field_validator("citizen_name")
+@classmethod
+def validate_name(cls, v: str) -&gt; str:
+    name = re.sub(r'\s+', ' ', v.strip())
+    for ch in name:
+        cat = unicodedata.category(ch)
+        if not (cat[0] in ("L", "M") or ch in (" ", ".", "'", "-")):
+            raise ValueError("Full Name can only contain letters and spaces.")
+    return name
+
+@field_validator("citizen_phone")
+@classmethod
+def validate_phone(cls, v: str) -&gt; str:
+    clean = re.sub(r'[\s\-]', '', v.strip())
+    if re.match(r'^\+91\d{10}$', clean):
+        return clean
+    elif re.match(r'^0\d{10}$', clean):
+        return f"+91{clean[1:]}"
+    elif re.match(r'^\d{10}$', clean):
+        return f"+91{clean}"
+    raise ValueError("Please provide a valid 10-digit mobile number (numbers only).")</pre>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section id="sec7">
+        <h2><span class="sec-num">07</span> Database Tables &amp; Key REST API Endpoints</h2>
+        <h3>Core Supabase PostgreSQL Tables (<code>database/01_schema.sql</code> &amp; <code>04/05/06</code>)</h3>
+        <ul>
+          <li><code>complaints</code> — Tracking ID (<code>GS-YYYY-XXXX</code>), category, description, district/taluk/village/ward/address/pincode, latitude, longitude, status, priority, AI predictions, assigned dept/officer, resolution remarks.</li>
+          <li><code>departments</code> — 5 Gram Panchayat departments (Sanitation, Public Works, Water Supply, Electricity, General Administration).</li>
+          <li><code>complaint_status_history</code> — Full audit timeline of status changes, remarks, and resolution proof URLs.</li>
+          <li><code>complaint_attachments</code> — Citizen problem photos &amp; officer resolution proof photos.</li>
+          <li><code>admin_users</code>, <code>admin_invitations</code>, <code>admin_login_challenges</code>, <code>admin_password_resets</code>, <code>admin_audit_logs</code> — 3-role security tables.</li>
+        </ul>
+
+        <h3>Essential API Endpoints</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Method &amp; Endpoint</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>POST /api/complaints/check-duplicate</code></td><td>Checks if incoming category + description + GPS/village matches active complaints before submission.</td></tr>
+            <tr><td><code>GET /api/complaints/{id}/duplicate-check</code></td><td>Used by Admin &amp; Officer dashboards to check whether an existing ticket is a duplicate or new issue.</td></tr>
+            <tr><td><code>POST /api/complaints</code></td><td>Registers new complaint, runs Gemini AI classification, generates unique Tracking ID, logs initial status.</td></tr>
+            <tr><td><code>GET /api/complaints/track/{tracking_id}</code></td><td>Public status timeline &amp; resolution proof lookup.</td></tr>
+            <tr><td><code>PATCH /api/complaints/{id}/assign</code></td><td>Main Admin assigns department &amp; field officer (+ WhatsApp alert).</td></tr>
+            <tr><td><code>PATCH /api/complaints/{id}/status</code></td><td>Admin/Officer updates status, attaches resolution photo proof, notifies citizen on WhatsApp.</td></tr>
+            <tr><td><code>POST /api/ai/classify</code> &amp; <code>/api/ai/transcribe</code></td><td>AI category/priority classification preview &amp; multilingual speech-to-text endpoint.</td></tr>
+            <tr><td><code>POST /api/whatsapp/simulate</code> &amp; <code>/webhook</code></td><td>WhatsApp conversational intake (text, voice notes, GPS pins, interactive buttons).</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SECTION 8: SCREENSHOTS GALLERY -->
+      <section id="sec8" class="page-break">
+        <h2><span class="sec-num">08</span> Application Screenshots (Live System Walkthrough)</h2>
+        <p>
+          Visual walkthrough of GramSeva's live interfaces covering Citizen Portal, Kannada Accessibility, Interactive Map Auto-Fill, Citizen Duplicate Warning, Public Tracking, WhatsApp Bot (Simulator &amp; Mobile), Admin Login, Admin CRM Verification &amp; AI Insights, and Supabase Database.
+        </p>
+
+        <div class="screenshot-grid">
+          <div class="shot-card">
+            <img src="screenshots/01_homepage.png" alt="GramSeva Citizen Homepage" />
+            <div class="shot-caption">
+              <strong>1. Citizen Portal Homepage (<code>/</code>)</strong>
+              Hero section with quick actions (Register Complaint, Track Status, WhatsApp Bot) and Instant Grievance Tracking Lookup.
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <img src="screenshots/02_register_en.png" alt="Register Grievance English" />
+            <div class="shot-caption">
+              <strong>2. Complaint Registration &amp; Voice Input (<code>/register</code>)</strong>
+              Letters-only name validation, 10-digit Indian mobile validation, Kannada/English voice microphone button, and AI classification preview.
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <img src="screenshots/02b_register_map_autofill.png" alt="Interactive Map Pin Auto-Fill" />
+            <div class="shot-caption">
+              <strong>3. Interactive Leaflet Map &amp; Pin Auto-Fill</strong>
+              Dropping a pin or using current GPS automatically populates editable Village, Taluk, Pincode, and Address/Landmark fields for verification.
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <img src="screenshots/03_register_kn.png" alt="Kannada Multilingual Registration" />
+            <div class="shot-caption">
+              <strong>4. Full Kannada (ಕನ್ನಡ) Multilingual Interface</strong>
+              One-click language switch translates navigation, form fields, buttons, categories, and voice recognition controls into natural Kannada.
+            </div>
+          </div>
+
+          <div class="shot-card full-width">
+            <img src="screenshots/04_duplicate_warning.png" alt="Possible Duplicate Complaint Found Modal" />
+            <div class="shot-caption">
+              <strong>5. Citizen Duplicate Warning Modal (<code>DuplicateWarningModal.tsx</code>)</strong>
+              Triggered before saving when an active match is found (95% similarity, 0m distance). Offers <em>"This is the same issue"</em> (view existing ticket without creating a duplicate) vs <em>"This is a different issue"</em> (confirm &amp; submit).
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <img src="screenshots/05_track_timeline.png" alt="Public Complaint Tracking Timeline" />
+            <div class="shot-caption">
+              <strong>6. Public Complaint Tracking Timeline (<code>/track</code>)</strong>
+              Displays 5-stage resolution progress, assigned department &amp; field officer, location map link, and verified resolution proof photo.
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <img src="screenshots/06_whatsapp_simulator.png" alt="Interactive WhatsApp Bot Simulator" />
+            <div class="shot-caption">
+              <strong>7. Interactive WhatsApp Bot Simulator (<code>/whatsapp</code>)</strong>
+              Rural &amp; elderly-friendly tap-to-select menus, voice-note microphone, GPS pin sharing, and universal Help/Reset controls.
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <img src="screenshots/09_whatsapp_mobile_live.jpg" alt="Live WhatsApp Business Mobile Bot" />
+            <div class="shot-caption">
+              <strong>8. Live Meta WhatsApp Cloud API on Mobile</strong>
+              Real WhatsApp mobile chat showing GramSeva welcome message and native interactive reply buttons.
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <img src="screenshots/07_admin_login.png" alt="Three-Role Admin & Officer Login Portal" />
+            <div class="shot-caption">
+              <strong>9. Role-Based Login Portal (<code>/admin/login</code>)</strong>
+              Dedicated sign-in pathways for Central Main Admin (PDO with email challenge) and Department Officers (departmental isolation).
+            </div>
+          </div>
+
+          <div class="shot-card full-width">
+            <img src="screenshots/08_admin_modal_duplicate_ai.jpg" alt="Admin CRM Duplicate Verification and Gemini AI Insights" />
+            <div class="shot-caption">
+              <strong>10. Admin CRM Detail Modal — Duplicate Verification &amp; Gemini AI Insights (<code>/admin</code>)</strong>
+              Shows the live <em>Duplicate vs. New Issue Verification</em> panel (also embedded in Department Officer drawer) alongside Google Gemini AI category, priority, department, and summary insights.
+            </div>
+          </div>
+
+          <div class="shot-card full-width">
+            <img src="screenshots/10_supabase_complaints_db.jpg" alt="Supabase PostgreSQL Complaints Table" />
+            <div class="shot-caption">
+              <strong>11. Supabase PostgreSQL Database Layer (<code>public.complaints</code>)</strong>
+              Live cloud PostgreSQL tables storing complaints, status histories, photo attachments, departments, and admin RBAC memberships.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9 -->
+      <section id="sec9" class="page-break">
+        <h2><span class="sec-num">09</span> Quick Presentation &amp; Viva Q&amp;A Cheat Sheet</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Likely Question from Judges</th>
+              <th>Clear, Confident Answer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Why didn't you use Gemini AI for basic duplicate detection too?</strong></td>
+              <td>Checking every submission against hundreds of complaints with an LLM would add latency, API cost, and non-determinism. Haversine + TF-IDF Cosine Similarity runs locally in milliseconds with zero API cost, transparent thresholds (100m &amp; 75%), and works completely offline.</td>
+            </tr>
+            <tr>
+              <td><strong>What if two complaints are at the same spot but have different problems?</strong></td>
+              <td>Our engine requires all 3 signals simultaneously: category match + &le;100m GPS + &ge;75% description similarity. A broken streetlight and a water leak at the same school gate are different categories and dissimilar descriptions, so both are treated as separate complaints.</td>
+            </tr>
+            <tr>
+              <td><strong>What happens if a citizen uses WhatsApp without sharing GPS?</strong></td>
+              <td>When GPS coordinates are unavailable, our service switches to a structured Village + Ward/Address fallback with a stricter 80% similarity threshold so it still catches duplicates without relying on text alone.</td>
+            </tr>
+            <tr>
+              <td><strong>What happens if the Gemini API key expires or internet drops during our demo?</strong></td>
+              <td>GramSeva automatically fails over across multiple Gemini models and then seamlessly switches to our deterministic bilingual (English + Kannada) keyword heuristic classifier and our in-memory repository, so the demo never crashes.</td>
+            </tr>
+            <tr>
+              <td><strong>How do you protect citizen privacy during duplicate warnings?</strong></td>
+              <td>Duplicate responses deliberately select only non-PII fields (<code>tracking_id</code>, category, status, location, similarity, date). Names and phone numbers of other citizens are never returned to the frontend or WhatsApp bot.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

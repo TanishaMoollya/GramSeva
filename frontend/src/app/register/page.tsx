@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { 
   FileText, 
   MapPin, 
@@ -22,16 +22,27 @@ import {
   MicOff,
   Crosshair,
   ExternalLink,
-  Info
+  Info,
+  ShieldCheck,
+  Lock
 } from 'lucide-react';
 import ComplaintMap from '@/components/ComplaintMap';
 import ImageUpload from '@/components/ImageUpload';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import DuplicateWarningModal from '@/components/DuplicateWarningModal';
-import { checkDuplicateComplaint, submitComplaint, testAIClassify } from '@/lib/api';
+import MyComplaintsList from '@/components/MyComplaintsList';
+import {
+  checkDuplicateComplaint,
+  fetchCitizenProfile,
+  getStoredCitizenUser,
+  submitComplaint,
+  testAIClassify,
+} from '@/lib/api';
 import { KARNATAKA_DISTRICTS } from '@/data/karnatakaLocations';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { DuplicateComplaintMatch } from '@/types';
+import { CitizenProfile, DuplicateComplaintMatch } from '@/types';
+
+const COMPLAINT_DRAFT_STORAGE_KEY = 'gramseva_complaint_draft';
 
 const CATEGORIES = [
   'Streetlight issues',
@@ -43,9 +54,15 @@ const CATEGORIES = [
 ];
 
 function RegisterForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const prefillCategory = searchParams.get('category');
   const { lang, t, translateCategory, translatePriority, translateDepartment } = useLanguage();
+
+  const [citizenUser, setCitizenUser] = useState<CitizenProfile | null>(null);
+  const [checkingCitizen, setCheckingCitizen] = useState(true);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [myComplaintsRefresh, setMyComplaintsRefresh] = useState(0);
 
   const [formData, setFormData] = useState({
     citizen_name: '',
@@ -72,6 +89,9 @@ function RegisterForm() {
   const [searchLocationQuery, setSearchLocationQuery] = useState<string>('Kaup, Kapu taluku, Udupi');
   const [isSearchingLocation, setIsSearchingLocation] = useState<boolean>(false);
   const [isLocating, setIsLocating] = useState<boolean>(false);
+  const [isReverseGeocoding, setIsReverseGeocoding] = useState<boolean>(false);
+  const [pinAutoFilled, setPinAutoFilled] = useState<boolean>(false);
+  const [customTalukOption, setCustomTalukOption] = useState<string | null>(null);
   const [isListeningVoice, setIsListeningVoice] = useState<boolean>(false);
 
   const [locationSelected, setLocationSelected] = useState<{ lat: number; lng: number }>({
@@ -109,50 +129,254 @@ function RegisterForm() {
     }
   }, [prefillCategory]);
 
-  // Reverse Geocoding with OpenStreetMap Nominatim
+  // Restore saved draft from sessionStorage & verify Citizen Auth session
+  useEffect(() => {
+    let mounted = true;
+
+    if (typeof window !== 'undefined') {
+      try {
+        const rawDraft = sessionStorage.getItem(COMPLAINT_DRAFT_STORAGE_KEY);
+        if (rawDraft) {
+          const draft = JSON.parse(rawDraft);
+          if (draft.formData) {
+            setFormData((prev) => ({
+              ...prev,
+              category: draft.formData.category || prev.category,
+              description: draft.formData.description || '',
+              image_url: draft.formData.image_url || '',
+            }));
+          }
+          if (draft.voiceMeta) setVoiceMeta(draft.voiceMeta);
+          if (draft.selectedDistrict) setSelectedDistrict(draft.selectedDistrict);
+          if (draft.selectedTaluk) setSelectedTaluk(draft.selectedTaluk);
+          if (draft.villageGP) setVillageGP(draft.villageGP);
+          if (draft.wardNumber) setWardNumber(draft.wardNumber);
+          if (draft.pincode !== undefined) setPincode(draft.pincode);
+          if (draft.specificAddress) setSpecificAddress(draft.specificAddress);
+          if (draft.locationSelected) setLocationSelected(draft.locationSelected);
+          if (draft.pinDetected) setPinDetected(draft.pinDetected);
+          if (draft.searchLocationQuery) setSearchLocationQuery(draft.searchLocationQuery);
+          if (draft.customTalukOption) setCustomTalukOption(draft.customTalukOption);
+          setDraftRestored(true);
+        }
+      } catch {
+        // Ignore malformed draft
+      }
+    }
+
+    const cached = getStoredCitizenUser();
+    if (cached && mounted) {
+      setCitizenUser(cached);
+      setFormData((prev) => ({
+        ...prev,
+        citizen_name: cached.full_name,
+        citizen_phone: cached.phone,
+      }));
+    }
+
+    fetchCitizenProfile()
+      .then((verified) => {
+        if (!mounted) return;
+        setCitizenUser(verified);
+        if (verified) {
+          setFormData((prev) => ({
+            ...prev,
+            citizen_name: verified.full_name,
+            citizen_phone: verified.phone,
+          }));
+        }
+      })
+      .finally(() => {
+        if (mounted) setCheckingCitizen(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const saveDraftAndRedirectToLogin = () => {
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem(
+          COMPLAINT_DRAFT_STORAGE_KEY,
+          JSON.stringify({
+            formData: {
+              category: formData.category,
+              description: formData.description,
+              image_url: formData.image_url,
+            },
+            voiceMeta,
+            selectedDistrict,
+            selectedTaluk,
+            villageGP,
+            wardNumber,
+            pincode,
+            specificAddress,
+            locationSelected,
+            pinDetected,
+            searchLocationQuery,
+            customTalukOption,
+          })
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+    router.push('/login?next=/register');
+  };
+
+  // Normalize common Karnataka place-name spelling variations for dropdown sync
+  const normalizeKarnatakaPlace = (value: string): string => {
+    const cleaned = value
+      .toLowerCase()
+      .replace(/\b(district|dist|taluku|taluk|tehsil|subdivision|city|town)\b/g, '')
+      .replace(/[^a-z\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const aliases: Record<string, string> = {
+      kaup: 'kapu',
+      bangalore: 'bengaluru',
+      mangalore: 'mangaluru',
+      mysore: 'mysuru',
+      hubli: 'hubballi',
+      belgaum: 'belagavi',
+      gulbarga: 'kalaburagi',
+      bijapur: 'vijayapura',
+      bellary: 'ballari',
+      shimoga: 'shivamogga',
+      tumkur: 'tumakuru',
+      chikmagalur: 'chikkamagaluru',
+    };
+
+    return cleaned
+      .split(' ')
+      .map((w) => aliases[w] || w)
+      .join(' ')
+      .trim();
+  };
+
+  // Reverse Geocoding with OpenStreetMap Nominatim — auto-fills all editable location fields
   const reverseGeocode = async (lat: number, lng: number) => {
+    setIsReverseGeocoding(true);
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1&accept-language=en`
       );
       if (res.ok) {
         const data = await res.json();
         const addr = data.address || {};
-        const detectedDist = addr.state_district || addr.county || addr.city || '';
-        const detectedTaluk = addr.suburb || addr.town || addr.county || addr.municipality || '';
+
+        const rawDist = addr.state_district || addr.district || addr.county || addr.city || '';
+        const rawTaluk =
+          addr.county || addr.municipality || addr.subdistrict || addr.town || addr.suburb || '';
         const detectedVillage =
-          addr.village || addr.suburb || addr.neighbourhood || addr.residential || addr.hamlet || addr.town || '';
-        const detectedPin = addr.postcode || '';
+          addr.village ||
+          addr.hamlet ||
+          addr.suburb ||
+          addr.neighbourhood ||
+          addr.residential ||
+          addr.quarter ||
+          addr.town ||
+          addr.city ||
+          '';
+        const detectedPin = (addr.postcode || '').replace(/\D/g, '').slice(0, 6);
+
+        const cleanDistDisplay = rawDist.replace(/\b(district|dist)\b/gi, '').trim();
+        const cleanTalukDisplay = rawTaluk.replace(/\b(taluku|taluk|tehsil|subdivision)\b/gi, '').trim();
 
         setPinDetected({
-          district: detectedDist || 'Udupi',
-          taluk: detectedTaluk || 'Kapu taluku',
+          district: cleanDistDisplay || rawDist || 'Udupi',
+          taluk: rawTaluk || 'Kapu taluku',
           village: detectedVillage || 'Kaup',
-          pincode: detectedPin || '574106',
+          pincode: detectedPin || pincode || '574106',
         });
 
-        if (detectedPin && !pincode) {
-          setPincode(detectedPin);
-        }
+        // 1. Auto-fill District & Taluk dropdowns
+        const normDist = normalizeKarnatakaPlace(rawDist);
+        const normCity = normalizeKarnatakaPlace(addr.city || addr.state_district || '');
+        const distMatch = KARNATAKA_DISTRICTS.find((d) => {
+          const dNorm = normalizeKarnatakaPlace(d.nameEn);
+          return (
+            dNorm === normDist ||
+            (normDist && (normDist.includes(dNorm) || dNorm.includes(normDist))) ||
+            (normCity && (normCity.includes(dNorm) || dNorm.includes(normCity))) ||
+            d.id.toLowerCase() === normDist
+          );
+        });
 
-        // Intelligently sync Karnataka District Dropdown
-        const distMatch = KARNATAKA_DISTRICTS.find(
-          (d) =>
-            d.nameEn.toLowerCase() === detectedDist.toLowerCase() ||
-            detectedDist.toLowerCase().includes(d.nameEn.toLowerCase()) ||
-            d.id.toLowerCase().includes(detectedDist.toLowerCase())
-        );
+        const normTaluk = normalizeKarnatakaPlace(rawTaluk);
         if (distMatch) {
           setSelectedDistrict(distMatch.id);
-          const talukMatch = distMatch.taluks.find((t) =>
-            t.toLowerCase().includes(detectedTaluk.toLowerCase())
-          );
+          const talukMatch = distMatch.taluks.find((tLabel) => {
+            const tEnglish = tLabel.split('/').pop() || tLabel;
+            const tNorm = normalizeKarnatakaPlace(tEnglish);
+            return (
+              tNorm === normTaluk ||
+              (normTaluk && (tNorm.includes(normTaluk) || normTaluk.includes(tNorm)))
+            );
+          });
           if (talukMatch) {
+            setCustomTalukOption(null);
             setSelectedTaluk(talukMatch);
+          } else if (cleanTalukDisplay) {
+            setCustomTalukOption(cleanTalukDisplay);
+            setSelectedTaluk(cleanTalukDisplay);
           } else if (distMatch.taluks.length > 0) {
+            setCustomTalukOption(null);
             setSelectedTaluk(distMatch.taluks[0]);
           }
+        } else if (cleanTalukDisplay) {
+          setCustomTalukOption(cleanTalukDisplay);
+          setSelectedTaluk(cleanTalukDisplay);
         }
+
+        // 2. Auto-fill editable Village / Gram Panchayath
+        if (detectedVillage) {
+          setVillageGP(detectedVillage);
+          clearFieldError('villageGP');
+        }
+
+        // 3. Auto-fill editable Ward if Nominatim explicitly reports one
+        const wardSource = `${addr.quarter || ''} ${addr.neighbourhood || ''} ${addr.suburb || ''} ${data.display_name || ''}`;
+        const wardMatch = wardSource.match(/\bward\s*(?:no\.?|number)?\s*[-:#]?\s*([a-z0-9]+)/i);
+        if (wardMatch && wardMatch[1]) {
+          setWardNumber(`Ward ${wardMatch[1].toUpperCase()}`);
+          clearFieldError('wardNumber');
+        }
+
+        // 4. Auto-fill editable Pincode
+        if (detectedPin) {
+          setPincode(detectedPin);
+          clearFieldError('pincode');
+        }
+
+        // 5. Auto-fill editable Address / Landmark
+        const addressParts = [
+          addr.house_number,
+          addr.road || addr.amenity || addr.building,
+          addr.neighbourhood || addr.hamlet || addr.suburb,
+          detectedVillage,
+          cleanTalukDisplay,
+          cleanDistDisplay,
+        ]
+          .map((p) => (p ? String(p).trim() : ''))
+          .filter(Boolean);
+        const uniqueAddrParts = Array.from(new Set(addressParts));
+        let builtAddress = uniqueAddrParts.join(', ');
+        if (!builtAddress && data.display_name) {
+          builtAddress = data.display_name.split(',').slice(0, 4).join(', ').trim();
+        }
+        if (builtAddress) {
+          const finalAddr = detectedPin && !builtAddress.includes(detectedPin)
+            ? `${builtAddress} - ${detectedPin}`
+            : builtAddress;
+          setSpecificAddress(finalAddr);
+          clearFieldError('specificAddress');
+        }
+
+        setPinAutoFilled(true);
 
         if (data.display_name) {
           const parts = data.display_name.split(',');
@@ -161,6 +385,8 @@ function RegisterForm() {
       }
     } catch (e) {
       console.warn('Reverse geocoding error:', e);
+    } finally {
+      setIsReverseGeocoding(false);
     }
   };
 
@@ -225,6 +451,7 @@ function RegisterForm() {
   // District dropdown change handler
   const handleDistrictChange = (distId: string) => {
     setSelectedDistrict(distId);
+    setCustomTalukOption(null);
     const d = KARNATAKA_DISTRICTS.find((item) => item.id === distId);
     if (d && d.taluks.length > 0) {
       setSelectedTaluk(d.taluks[0]);
@@ -397,7 +624,11 @@ function RegisterForm() {
     try {
       const payload = buildSubmissionPayload(phoneDigits, confirmNotDuplicate);
       const result = await submitComplaint(payload);
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem(COMPLAINT_DRAFT_STORAGE_KEY);
+      }
       setDuplicateMatches(null);
+      setMyComplaintsRefresh((n) => n + 1);
       setSubmissionSuccess(result);
     } catch (err: any) {
       setDuplicateMatches(null);
@@ -407,10 +638,15 @@ function RegisterForm() {
     }
   };
 
-  // Submit Grievance (runs Duplicate Check first before creating any record)
+  // Submit Grievance (gates on Citizen Auth, then runs Duplicate Check before creating record)
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+
+    if (!citizenUser) {
+      saveDraftAndRedirectToLogin();
+      return;
+    }
 
     const phoneDigits = formData.citizen_phone.replace(/^\+91/, '').replace(/\D/g, '');
     const nextErrors: typeof fieldErrors = {};
@@ -490,7 +726,13 @@ function RegisterForm() {
   };
 
   const activeDistrictObj = KARNATAKA_DISTRICTS.find((d) => d.id === selectedDistrict);
-  const currentTaluks = activeDistrictObj ? activeDistrictObj.taluks : [];
+  const currentTaluks = activeDistrictObj
+    ? customTalukOption && !activeDistrictObj.taluks.includes(customTalukOption)
+      ? [customTalukOption, ...activeDistrictObj.taluks]
+      : activeDistrictObj.taluks
+    : customTalukOption
+    ? [customTalukOption]
+    : [];
 
   return (
     <div className="py-12 bg-slate-50 min-h-screen">
@@ -509,6 +751,45 @@ function RegisterForm() {
             {t('regSub')}
           </p>
         </div>
+
+        {/* Citizen Authentication Gate / My Complaints Panel */}
+        {!checkingCitizen && !citizenUser && !submissionSuccess && (
+          <div className="mb-6 p-5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-amber-900 font-extrabold text-sm">
+                <Lock className="w-4 h-4 text-amber-700" />
+                <span>{t('citGateTitle')}</span>
+              </div>
+              <p className="text-xs text-amber-800 leading-relaxed">{t('citGateSub')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={saveDraftAndRedirectToLogin}
+              className="shrink-0 bg-gov-primary hover:bg-blue-900 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow transition inline-flex items-center justify-center gap-2"
+            >
+              <span>{t('citGateBtn')}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {citizenUser && !submissionSuccess && (
+          <div className="mb-6 space-y-3">
+            {draftRestored && (
+              <div className="px-4 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-800 flex items-center justify-between">
+                <span>{t('citDraftRestoredNotice')}</span>
+                <button
+                  type="button"
+                  onClick={() => setDraftRestored(false)}
+                  className="text-blue-600 hover:text-blue-900"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+            <MyComplaintsList compact={true} refreshTrigger={myComplaintsRefresh} />
+          </div>
+        )}
 
         {/* Confirmation State */}
         {submissionSuccess ? (
@@ -596,8 +877,8 @@ function RegisterForm() {
                   setSubmissionSuccess(null);
                   setVoiceMeta(null);
                   setFormData({
-                    citizen_name: '',
-                    citizen_phone: '',
+                    citizen_name: citizenUser?.full_name || '',
+                    citizen_phone: citizenUser?.phone || '',
                     category: 'Streetlight issues',
                     description: '',
                     image_url: '',
@@ -623,11 +904,17 @@ function RegisterForm() {
 
             {/* Section 1: Citizen Details */}
             <div className="space-y-4">
-              <div className="border-b border-slate-100 pb-2">
+              <div className="border-b border-slate-100 pb-2 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <User className="w-4 h-4 text-gov-primary" />
                   <span>{t('regSection1')}</span>
                 </h3>
+                {citizenUser && (
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>{t('citVerifiedAccountBadge')} ({citizenUser.email})</span>
+                  </span>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -639,20 +926,27 @@ function RegisterForm() {
                     id="field-citizen-name"
                     type="text"
                     required
+                    readOnly={Boolean(citizenUser)}
                     maxLength={100}
                     autoComplete="name"
                     placeholder={t('regFullNamePlaceholder')}
                     value={formData.citizen_name}
-                    onChange={(e) => handleNameChange(e.target.value)}
+                    onChange={(e) => {
+                      if (!citizenUser) handleNameChange(e.target.value);
+                    }}
                     onBlur={() => {
-                      const err = validateNameValue(formData.citizen_name);
-                      if (err) {
-                        setFieldErrors((prev) => ({ ...prev, citizen_name: err }));
+                      if (!citizenUser) {
+                        const err = validateNameValue(formData.citizen_name);
+                        if (err) {
+                          setFieldErrors((prev) => ({ ...prev, citizen_name: err }));
+                        }
                       }
                     }}
                     aria-invalid={Boolean(fieldErrors.citizen_name)}
                     className={`w-full px-4 py-2.5 rounded-xl border text-sm outline-none transition ${
-                      fieldErrors.citizen_name
+                      citizenUser
+                        ? 'border-emerald-200 bg-emerald-50/40 text-slate-700 cursor-not-allowed'
+                        : fieldErrors.citizen_name
                         ? 'border-red-500 bg-red-50/40 focus:ring-2 focus:ring-red-200 focus:border-red-500'
                         : 'border-slate-300 focus:ring-2 focus:ring-gov-primary focus:border-gov-primary'
                     }`}
@@ -663,7 +957,9 @@ function RegisterForm() {
                       <span>{fieldErrors.citizen_name}</span>
                     </p>
                   ) : (
-                    <p className="text-[11px] text-slate-500 mt-1">{t('regFullNameHint')}</p>
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      {citizenUser ? t('citLockedNote') : t('regFullNameHint')}
+                    </p>
                   )}
                 </div>
 
@@ -680,20 +976,27 @@ function RegisterForm() {
                       pattern="[0-9]{10}"
                       maxLength={10}
                       required
+                      readOnly={Boolean(citizenUser)}
                       autoComplete="tel-national"
                       placeholder={t('regPhonePlaceholder')}
                       value={formData.citizen_phone.replace(/^\+91/, '')}
-                      onChange={(e) => handlePhoneChange(e.target.value)}
+                      onChange={(e) => {
+                        if (!citizenUser) handlePhoneChange(e.target.value);
+                      }}
                       onBlur={() => {
-                        const digits = formData.citizen_phone.replace(/^\+91/, '').replace(/\D/g, '');
-                        const err = validatePhoneDigits(digits);
-                        if (err) {
-                          setFieldErrors((prev) => ({ ...prev, citizen_phone: err }));
+                        if (!citizenUser) {
+                          const digits = formData.citizen_phone.replace(/^\+91/, '').replace(/\D/g, '');
+                          const err = validatePhoneDigits(digits);
+                          if (err) {
+                            setFieldErrors((prev) => ({ ...prev, citizen_phone: err }));
+                          }
                         }
                       }}
                       aria-invalid={Boolean(fieldErrors.citizen_phone)}
                       className={`w-full pl-12 pr-14 py-2.5 rounded-xl border text-sm outline-none transition ${
-                        fieldErrors.citizen_phone
+                        citizenUser
+                          ? 'border-emerald-200 bg-emerald-50/40 text-slate-700 cursor-not-allowed'
+                          : fieldErrors.citizen_phone
                           ? 'border-red-500 bg-red-50/40 focus:ring-2 focus:ring-red-200 focus:border-red-500'
                           : 'border-slate-300 focus:ring-2 focus:ring-gov-primary focus:border-gov-primary'
                       }`}
@@ -905,31 +1208,41 @@ function RegisterForm() {
                     )}
                   </button>
 
-                  {/* Search Bar with live autocomplete/search */}
-                  <div className="relative">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
-                    <input
-                      type="text"
-                      placeholder={t('regSearchPlaceholder')}
-                      value={searchLocationQuery}
-                      onChange={(e) => setSearchLocationQuery(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleSearchLocation();
-                        }
-                      }}
-                      className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-gov-primary focus:border-gov-primary outline-none"
-                    />
-                    {searchLocationQuery && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchLocationQuery('')}
-                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
+                  {/* Search Bar with clickable Search button */}
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+                      <input
+                        type="text"
+                        placeholder={t('regSearchPlaceholder')}
+                        value={searchLocationQuery}
+                        onChange={(e) => setSearchLocationQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleSearchLocation();
+                          }
+                        }}
+                        className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-gov-primary focus:border-gov-primary outline-none"
+                      />
+                      {searchLocationQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setSearchLocationQuery('')}
+                          className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSearchLocation()}
+                      disabled={isSearchingLocation || !searchLocationQuery.trim()}
+                      className="px-3.5 py-2.5 rounded-xl bg-gov-primary hover:bg-blue-900 text-white text-xs font-bold transition disabled:opacity-50 shrink-0"
+                    >
+                      {isSearchingLocation ? '...' : t('regSearchBtn')}
+                    </button>
                   </div>
 
                   {/* Helper Text */}
@@ -953,6 +1266,20 @@ function RegisterForm() {
 
                 {/* RIGHT COLUMN: Hierarchical Dropdowns & Form (7 Cols) */}
                 <div className="lg:col-span-7 space-y-4">
+                  {isReverseGeocoding && (
+                    <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-800">
+                      <div className="w-3.5 h-3.5 border-2 border-gov-primary border-t-transparent rounded-full animate-spin shrink-0" />
+                      <span>{t('regPinUpdating')}</span>
+                    </div>
+                  )}
+
+                  {!isReverseGeocoding && pinAutoFilled && (
+                    <div className="flex items-start gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{t('regPinAutoFilled')}</span>
+                    </div>
+                  )}
+
                   {/* District & Taluk */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>

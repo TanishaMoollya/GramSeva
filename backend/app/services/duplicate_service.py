@@ -28,7 +28,7 @@ class DuplicateDetectionConfig:
     min_text_similarity: float = 0.75
     min_text_similarity_without_gps: float = 0.80
     min_description_chars: int = 10
-    min_meaningful_tokens: int = 2
+    min_meaningful_tokens: int = 1
     max_matches: int = 5
     excluded_statuses: frozenset[str] = frozenset({"resolved", "rejected", "closed"})
 

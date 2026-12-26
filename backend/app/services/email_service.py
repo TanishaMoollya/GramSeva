@@ -405,3 +405,50 @@ If you did not request this, please ignore this message.
 """
     return send_email(to_email, subject, _get_base_template(content_html, subject), text_content)
 
+
+def send_citizen_otp_email(
+    to_email: str,
+    full_name: str,
+    otp_code: str,
+    mode: str = "login",
+    expiry_minutes: int = 5,
+) -> bool:
+    """
+    Sends a 6-digit one-time verification code (OTP) to a citizen's Gmail/email address.
+    """
+    action_label = "Complete Your Citizen Registration" if mode == "register" else "Sign In to GramSeva Citizen Portal"
+    subject = f"GramSeva Citizen Verification OTP: {otp_code}"
+
+    content_html = f"""
+      <h2 style="margin-top: 0; color: #0f172a; font-size: 20px;">{action_label}</h2>
+      <p>Namaskara <strong>{full_name or 'Citizen'}</strong>,</p>
+      <p>Use the 6-digit One-Time Password (OTP) below to verify your email address (<strong>{to_email}</strong>) on the GramSeva Public Grievance Portal:</p>
+
+      <div style="text-align: center; margin: 26px 0;">
+        <div style="display: inline-block; padding: 16px 32px; background: #eff6ff; border: 2px dashed #1e3a8a; border-radius: 12px; font-family: Consolas, monospace; font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #1e3a8a;">
+          {otp_code}
+        </div>
+      </div>
+
+      <div class="info-card">
+        <strong>Security Details:</strong><br>
+        &bull; <strong>Validity:</strong> {expiry_minutes} minutes (Single Use Only)<br>
+        &bull; <strong>Maximum Attempts:</strong> 5 attempts<br>
+        &bull; <strong>Privacy Notice:</strong> Never share this OTP with anyone.
+      </div>
+
+      <p style="font-size: 12px; color: #94a3b8; margin-top: 24px;">
+        If you did not request this OTP on GramSeva, you can safely ignore this email.
+      </p>
+    """
+
+    text_content = f"""
+GramSeva Citizen Verification OTP
+
+Namaskara {full_name or 'Citizen'},
+Your 6-digit verification OTP is: {otp_code}
+
+Valid for {expiry_minutes} minutes (single use only). Do not share this code with anyone.
+"""
+    return send_email(to_email, subject, _get_base_template(content_html, subject), text_content)
+

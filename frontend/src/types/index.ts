@@ -34,6 +34,7 @@ export interface AttachmentItem {
 export interface Complaint {
   id: string;
   tracking_id: string;
+  citizen_id?: string | null;
   citizen_name: string;
   citizen_phone: string;
   category: string;
@@ -152,4 +153,30 @@ export interface DuplicateCheckResponse {
   recommendation: string;
   message: string;
   thresholds_used?: Record<string, any>;
+}
+
+export interface CitizenProfile {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  role: 'citizen';
+  is_verified: boolean;
+  created_at?: string | null;
+}
+
+export interface CitizenOTPRequestResponse {
+  status: string;
+  message: string;
+  email: string;
+  mode: 'register' | 'login';
+  expires_in_seconds: number;
+  cooldown_seconds: number;
+  demo_otp?: string;
+}
+
+export interface CitizenOTPVerifyResponse {
+  access_token: string;
+  token_type: string;
+  citizen: CitizenProfile;
 }

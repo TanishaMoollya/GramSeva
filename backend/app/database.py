@@ -469,7 +469,9 @@ _DEMO_STORE: Dict[str, List[Dict[str, Any]]] = {
     "admin_login_challenges": [],
     "admin_invitations": [],
     "admin_password_resets": [],
-    "admin_audit_logs": []
+    "admin_audit_logs": [],
+    "citizens": [],
+    "citizen_otp_challenges": []
 }
 
 import threading

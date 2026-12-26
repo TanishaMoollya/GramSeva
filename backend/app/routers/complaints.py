@@ -4,7 +4,7 @@ Complaint and Grievance Management API Router
 from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, HTTPException, Query, status, Depends
 
-from backend.app.dependencies import get_optional_admin
+from backend.app.dependencies import get_optional_admin, get_current_citizen
 from backend.app.models.complaint import (
     ComplaintCreate,
     ComplaintResponse,
@@ -46,23 +46,32 @@ def check_duplicate_complaint(req: DuplicateCheckRequest):
 async def submit_complaint(
     complaint: ComplaintCreate,
     check_duplicate: bool = Query(False, description="Optionally enforce duplicate check during direct API submission"),
+    current_citizen: Dict[str, Any] = Depends(get_current_citizen),
 ):
     """
-    Submit a citizen grievance via Web portal.
-    Triggers Google Gemini AI classification and saves to Supabase.
+    Submit a citizen grievance via Web portal (Requires verified Citizen auth).
+    Binds citizen_id, aligns verified citizen_name & citizen_phone server-side,
+    triggers Google Gemini AI classification, and saves to Supabase.
     If check_duplicate=true and confirm_not_duplicate=false, returns HTTP 409 with potential matches.
     """
-    if check_duplicate and not complaint.confirm_not_duplicate:
+    bound_complaint = complaint.model_copy(
+        update={
+            "citizen_name": current_citizen["full_name"],
+            "citizen_phone": current_citizen["phone"],
+        }
+    )
+
+    if check_duplicate and not bound_complaint.confirm_not_duplicate:
         dup_result = duplicate_service.check_duplicate(
-            category=complaint.category,
-            description=complaint.description,
-            original_description=complaint.original_description,
-            latitude=complaint.latitude,
-            longitude=complaint.longitude,
-            village_name=complaint.village_name,
-            ward_number=complaint.ward_number,
-            address=complaint.address,
-            pincode=complaint.pincode,
+            category=bound_complaint.category,
+            description=bound_complaint.description,
+            original_description=bound_complaint.original_description,
+            latitude=bound_complaint.latitude,
+            longitude=bound_complaint.longitude,
+            village_name=bound_complaint.village_name,
+            ward_number=bound_complaint.ward_number,
+            address=bound_complaint.address,
+            pincode=bound_complaint.pincode,
         )
         if dup_result.get("duplicate_found"):
             raise HTTPException(
@@ -71,13 +80,25 @@ async def submit_complaint(
             )
 
     try:
-        created = await complaint_service.create_complaint(complaint)
+        created = await complaint_service.create_complaint(
+            bound_complaint,
+            citizen_id=current_citizen["id"],
+        )
         return created
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Failed to submit complaint: {str(e)}"
         )
+
+
+@router.get("/mine", response_model=List[ComplaintResponse])
+def list_my_complaints(current_citizen: Dict[str, Any] = Depends(get_current_citizen)):
+    """
+    Authenticated Citizen endpoint: Returns ONLY complaints belonging to the current citizen,
+    ordered newest first.
+    """
+    return complaint_service.get_complaints_by_citizen(current_citizen["id"])
 
 
 @router.get("", response_model=List[ComplaintResponse])
@@ -218,7 +239,11 @@ async def update_complaint_status(
 
 
 @router.patch("/{complaint_id}/assign", response_model=ComplaintResponse)
-async def assign_department(complaint_id: str, req: AssignmentRequest):
+async def assign_department(
+    complaint_id: str,
+    req: AssignmentRequest,
+    current_admin: Optional[Dict[str, Any]] = Depends(get_optional_admin),
+):
     """
     Admin CRM action: Assign grievance to responsible department and field officer.
     """
@@ -232,7 +257,11 @@ async def assign_department(complaint_id: str, req: AssignmentRequest):
 
 
 @router.patch("/{complaint_id}/ai-override", response_model=ComplaintResponse)
-def override_ai_recommendation(complaint_id: str, req: AIOverrideRequest):
+def override_ai_recommendation(
+    complaint_id: str,
+    req: AIOverrideRequest,
+    current_admin: Optional[Dict[str, Any]] = Depends(get_optional_admin),
+):
     """
     Admin review & override of AI classification (category, priority, department, summary).
     """

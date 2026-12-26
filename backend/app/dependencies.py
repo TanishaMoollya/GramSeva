@@ -8,6 +8,10 @@ from fastapi import Depends, HTTPException, status, Header, Request
 
 from backend.app.services.security import decode_access_token
 from backend.app.services.admin_auth_service import admin_auth_service
+from backend.app.services.citizen_auth_service import citizen_auth_service
+
+CITIZEN_AUTH_COOKIE_NAME = "gramseva_citizen_token"
+STAFF_ROLES = {"primary_admin", "main_admin", "department_officer", "admin"}
 
 
 def get_current_verified_admin(
@@ -45,6 +49,12 @@ def get_current_verified_admin(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Email verification challenge has not been satisfied for this session."
+        )
+
+    if payload.get("role") not in STAFF_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied: Administrative credentials required."
         )
 
     # Verify status in membership registry
@@ -91,16 +101,76 @@ def get_optional_admin(
     authorization: Optional[str] = Header(None, alias="Authorization")
 ) -> Optional[Dict[str, Any]]:
     """
-    Extracts admin claims if present, otherwise returns None.
+    Extracts staff admin claims if present, otherwise returns None.
+    Explicitly rejects citizen tokens with HTTP 403 on staff routes.
     """
     if not authorization:
         return None
-    try:
+    parts = authorization.split()
+    if len(parts) == 2 and parts[0].lower() == "bearer":
+        payload = decode_access_token(parts[1])
+        if payload:
+            if payload.get("role") == "citizen":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Access denied: Citizen sessions cannot access staff endpoints.",
+                )
+            if payload.get("verified") and payload.get("role") in STAFF_ROLES:
+                return payload
+    return None
+
+
+def get_current_citizen(
+    request: Request,
+    authorization: Optional[str] = Header(None, alias="Authorization"),
+) -> Dict[str, Any]:
+    """
+    Authenticates a verified Citizen session via Bearer token or HttpOnly cookie.
+    Strictly requires role='citizen' and verified=True.
+    """
+    token: Optional[str] = None
+    if authorization:
         parts = authorization.split()
         if len(parts) == 2 and parts[0].lower() == "bearer":
-            payload = decode_access_token(parts[1])
-            if payload and payload.get("verified"):
-                return payload
-    except Exception:
-        pass
-    return None
+            token = parts[1]
+    if not token:
+        token = request.cookies.get(CITIZEN_AUTH_COOKIE_NAME)
+
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Citizen authentication is required. Please sign in with your Gmail OTP.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    payload = decode_access_token(token)
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Citizen session expired or invalid. Please log in again.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if payload.get("role") != "citizen" or not payload.get("verified"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Valid verified citizen credentials are required.",
+        )
+
+    citizen_id = payload.get("citizen_id") or payload.get("sub")
+    citizen = citizen_auth_service.get_citizen_by_id(citizen_id) if citizen_id else None
+    if not citizen or not citizen.get("is_verified"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Citizen profile not found or unverified. Please sign in again.",
+        )
+
+    return {
+        "id": citizen["id"],
+        "full_name": citizen["full_name"],
+        "email": citizen["email"],
+        "phone": citizen["phone"],
+        "role": "citizen",
+        "is_verified": True,
+        "created_at": citizen.get("created_at"),
+    }

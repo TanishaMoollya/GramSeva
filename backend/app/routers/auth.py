@@ -5,10 +5,17 @@ Provides invitation management, account lifecycle, password recovery, and audit 
 """
 from typing import Dict, Any, Optional
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Depends, Request, HTTPException, status
+from fastapi import APIRouter, Depends, Request, Response, HTTPException, status
 
+from backend.app.config import settings
 from backend.app.services.admin_auth_service import admin_auth_service
-from backend.app.dependencies import get_current_verified_admin, require_primary_admin
+from backend.app.services.citizen_auth_service import citizen_auth_service
+from backend.app.dependencies import (
+    CITIZEN_AUTH_COOKIE_NAME,
+    get_current_verified_admin,
+    get_current_citizen,
+    require_primary_admin,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["Administrator Authentication"])
 
@@ -64,6 +71,18 @@ class AcceptInvitationRequest(BaseModel):
     token: str = Field(..., min_length=10)
     password: str = Field(..., min_length=8)
     full_name: Optional[str] = None
+
+
+class CitizenOTPRequest(BaseModel):
+    mode: str = Field("login", description="'register' or 'login'")
+    email: str = Field(..., min_length=5, max_length=120)
+    full_name: Optional[str] = Field(None, max_length=100)
+    phone: Optional[str] = Field(None, max_length=20)
+
+
+class CitizenOTPVerifyRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=120)
+    otp: str = Field(..., min_length=4, max_length=10)
 
 
 # --- Endpoints ---
@@ -325,3 +344,56 @@ def deactivate_officer(officer_id: str, request: Request, admin: Dict[str, Any] 
     """
     client_ip = request.client.host if request.client else "127.0.0.1"
     return admin_auth_service.deactivate_department_officer(admin, officer_id, ip_address=client_ip)
+
+
+# --- Citizen Gmail OTP Authentication Endpoints ---
+
+@router.post("/citizen/request-otp", summary="Request Citizen Gmail OTP (Register or Login)")
+def citizen_request_otp(req: CitizenOTPRequest, request: Request):
+    """
+    Sends a 6-digit verification OTP to the citizen's Gmail/email address.
+    Enforces 60-second cooldown, rate limiting, 5-minute expiry, and phone/name rules.
+    """
+    client_ip = request.client.host if request.client else "127.0.0.1"
+    return citizen_auth_service.request_otp(
+        mode=req.mode,
+        email=req.email,
+        full_name=req.full_name,
+        phone=req.phone,
+        ip_address=client_ip,
+    )
+
+
+@router.post("/citizen/verify-otp", summary="Verify Citizen OTP and Issue Citizen Session")
+def citizen_verify_otp(req: CitizenOTPVerifyRequest, response: Response):
+    """
+    Validates the 6-digit OTP (max 5 attempts, 5-minute expiry), activates the citizen
+    profile, and issues a role='citizen' JWT access token + HttpOnly cookie.
+    """
+    result = citizen_auth_service.verify_otp(email=req.email, otp=req.otp)
+    response.set_cookie(
+        key=CITIZEN_AUTH_COOKIE_NAME,
+        value=result["access_token"],
+        httponly=True,
+        samesite="lax",
+        max_age=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        path="/",
+    )
+    return result
+
+
+@router.post("/citizen/logout", summary="Logout Citizen Session")
+def citizen_logout(response: Response):
+    """Clears citizen authentication cookie."""
+    response.delete_cookie(key=CITIZEN_AUTH_COOKIE_NAME, path="/")
+    return {"status": "LOGGED_OUT"}
+
+
+@router.get("/citizen/me", summary="Get Current Verified Citizen Profile")
+def citizen_me(citizen: Dict[str, Any] = Depends(get_current_citizen)):
+    """Returns the authenticated citizen's verified profile."""
+    return {
+        "authenticated": True,
+        "verified": True,
+        "citizen": citizen,
+    }

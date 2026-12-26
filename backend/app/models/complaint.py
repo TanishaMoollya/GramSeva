@@ -112,6 +112,7 @@ class AISuggestion(BaseModel):
 class ComplaintResponse(ComplaintBase):
     id: str
     tracking_id: str
+    citizen_id: Optional[str] = None
     source: ComplaintSource
     status: ComplaintStatus
     priority: ComplaintPriority

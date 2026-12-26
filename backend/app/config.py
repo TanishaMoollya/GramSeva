@@ -58,6 +58,12 @@ class Settings(BaseSettings):
     INVITATION_EXPIRE_HOURS: int = 24
     PASSWORD_RESET_EXPIRE_MINUTES: int = 15
 
+    # Citizen Gmail OTP Authentication
+    CITIZEN_OTP_EXPIRE_MINUTES: int = 5
+    CITIZEN_OTP_COOLDOWN_SECONDS: int = 60
+    CITIZEN_OTP_MAX_ATTEMPTS: int = 5
+    OTP_DEMO_PREVIEW: bool = False
+
     # Cloudinary Media Storage Configuration
     CLOUDINARY_CLOUD_NAME: str = ""
     CLOUDINARY_API_KEY: str = ""

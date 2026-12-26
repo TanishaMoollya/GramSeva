@@ -6,6 +6,9 @@ import {
   ComplaintStatus,
   ComplaintPriority,
   DuplicateCheckResponse,
+  CitizenProfile,
+  CitizenOTPRequestResponse,
+  CitizenOTPVerifyResponse,
 } from '@/types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -105,12 +108,151 @@ export async function submitComplaint(data: {
 }): Promise<Complaint> {
   const res = await fetch(`${API_BASE}/api/complaints`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getCitizenAuthHeaders(),
     body: JSON.stringify({ ...data, source: 'web' }),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      clearCitizenSession();
+    }
     throw new Error(extractApiErrorMessage(errorData, 'Failed to submit complaint'));
+  }
+  return res.json();
+}
+
+// ====================================================================
+// Citizen Gmail OTP Authentication & My Complaints APIs
+// ====================================================================
+
+export const CITIZEN_TOKEN_KEY = 'gramseva_citizen_token';
+export const CITIZEN_USER_KEY = 'gramseva_citizen_user';
+export const CITIZEN_AUTH_EVENT = 'gramseva-citizen-auth-change';
+
+export function dispatchCitizenAuthChange(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(CITIZEN_AUTH_EVENT));
+  }
+}
+
+export function getCitizenToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(CITIZEN_TOKEN_KEY);
+}
+
+export function getStoredCitizenUser(): CitizenProfile | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(CITIZEN_USER_KEY);
+    return raw ? (JSON.parse(raw) as CitizenProfile) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveCitizenSession(token: string, citizen: CitizenProfile): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(CITIZEN_TOKEN_KEY, token);
+  localStorage.setItem(CITIZEN_USER_KEY, JSON.stringify(citizen));
+  dispatchCitizenAuthChange();
+}
+
+export function clearCitizenSession(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(CITIZEN_TOKEN_KEY);
+  localStorage.removeItem(CITIZEN_USER_KEY);
+  dispatchCitizenAuthChange();
+}
+
+export function getCitizenAuthHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const token = getCitizenToken();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+export async function requestCitizenOtp(data: {
+  mode: 'register' | 'login';
+  email: string;
+  full_name?: string;
+  phone?: string;
+}): Promise<CitizenOTPRequestResponse> {
+  const res = await fetch(`${API_BASE}/api/auth/citizen/request-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(extractApiErrorMessage(err, 'Failed to send verification OTP'));
+  }
+  return res.json();
+}
+
+export async function verifyCitizenOtp(data: {
+  email: string;
+  otp: string;
+}): Promise<CitizenOTPVerifyResponse> {
+  const res = await fetch(`${API_BASE}/api/auth/citizen/verify-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(extractApiErrorMessage(err, 'Invalid or expired OTP'));
+  }
+  const result: CitizenOTPVerifyResponse = await res.json();
+  saveCitizenSession(result.access_token, result.citizen);
+  return result;
+}
+
+export async function fetchCitizenProfile(): Promise<CitizenProfile | null> {
+  const token = getCitizenToken();
+  if (!token) return null;
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/citizen/me`, {
+      headers: getCitizenAuthHeaders(),
+    });
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        clearCitizenSession();
+      }
+      return null;
+    }
+    const data = await res.json();
+    if (data?.citizen) {
+      saveCitizenSession(token, data.citizen);
+      return data.citizen;
+    }
+    return null;
+  } catch {
+    return getStoredCitizenUser();
+  }
+}
+
+export async function logoutCitizen(): Promise<void> {
+  try {
+    await fetch(`${API_BASE}/api/auth/citizen/logout`, { method: 'POST' });
+  } catch {
+    // Ignore network error during logout cleanup
+  } finally {
+    clearCitizenSession();
+  }
+}
+
+export async function fetchMyComplaints(): Promise<Complaint[]> {
+  const res = await fetch(`${API_BASE}/api/complaints/mine`, {
+    headers: getCitizenAuthHeaders(),
+  });
+  if (!res.ok) {
+    if (res.status === 401) {
+      clearCitizenSession();
+    }
+    const err = await res.json().catch(() => ({}));
+    throw new Error(extractApiErrorMessage(err, 'Failed to load your complaints'));
   }
   return res.json();
 }

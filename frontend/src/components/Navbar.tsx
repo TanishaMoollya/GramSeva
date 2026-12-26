@@ -1,30 +1,67 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { 
   Building2, 
   FileText, 
   Search, 
   MessageSquare, 
   ShieldCheck, 
-  PhoneCall,
   Menu,
   X,
-  Languages
+  Languages,
+  UserCheck,
+  LogIn,
+  LogOut,
+  ClipboardList
 } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import {
+  CITIZEN_AUTH_EVENT,
+  fetchCitizenProfile,
+  getStoredCitizenUser,
+  logoutCitizen,
+} from '@/lib/api';
+import { CitizenProfile } from '@/types';
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [citizenUser, setCitizenUser] = useState<CitizenProfile | null>(null);
   const { lang, toggleLanguage, t } = useLanguage();
+
+  useEffect(() => {
+    const syncCitizen = () => {
+      setCitizenUser(getStoredCitizenUser());
+    };
+    syncCitizen();
+    fetchCitizenProfile().then((p) => setCitizenUser(p)).catch(() => {});
+
+    window.addEventListener(CITIZEN_AUTH_EVENT, syncCitizen);
+    window.addEventListener('storage', syncCitizen);
+    return () => {
+      window.removeEventListener(CITIZEN_AUTH_EVENT, syncCitizen);
+      window.removeEventListener('storage', syncCitizen);
+    };
+  }, [pathname]);
+
+  const handleCitizenLogout = async () => {
+    await logoutCitizen();
+    setCitizenUser(null);
+    setMobileMenuOpen(false);
+    if (pathname === '/my-complaints') {
+      router.push('/');
+    }
+  };
 
   const navLinks = [
     { href: '/', label: t('navHome'), icon: Building2 },
     { href: '/register', label: t('navRegister'), icon: FileText },
     { href: '/track', label: t('navTrack'), icon: Search },
+    ...(citizenUser ? [{ href: '/my-complaints', label: t('navMyComplaints'), icon: ClipboardList }] : []),
     { href: '/whatsapp', label: t('navWhatsapp'), icon: MessageSquare },
     { href: '/admin', label: t('navAdmin'), icon: ShieldCheck },
   ];
@@ -80,7 +117,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
                   isActive
                     ? 'bg-gov-primary/10 text-gov-primary'
                     : 'text-slate-600 hover:text-gov-primary hover:bg-slate-50'
@@ -91,6 +128,38 @@ export default function Navbar() {
               </Link>
             );
           })}
+
+          {citizenUser ? (
+            <div className="ml-2 pl-2 border-l border-slate-200 flex items-center gap-2">
+              <span
+                title={citizenUser.email}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold max-w-[140px] truncate"
+              >
+                <UserCheck className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                <span className="truncate">{citizenUser.full_name.split(' ')[0]}</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleCitizenLogout}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-red-700 hover:bg-red-50 transition"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>{t('navLogout')}</span>
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className={`ml-2 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold border transition ${
+                pathname === '/login'
+                  ? 'bg-gov-primary text-white border-gov-primary'
+                  : 'bg-blue-50 text-gov-primary border-blue-200 hover:bg-blue-100'
+              }`}
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>{t('navCitizenLogin')}</span>
+            </Link>
+          )}
         </nav>
 
         {/* Mobile menu button */}
@@ -126,6 +195,34 @@ export default function Navbar() {
               </Link>
             );
           })}
+
+          <div className="pt-2 border-t border-slate-100">
+            {citizenUser ? (
+              <div className="flex items-center justify-between px-3 py-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                  <UserCheck className="w-4 h-4" />
+                  {citizenUser.full_name}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCitizenLogout}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-red-600 px-2.5 py-1 rounded-lg hover:bg-red-50"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>{t('navLogout')}</span>
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-bold text-gov-primary bg-blue-50"
+              >
+                <LogIn className="w-5 h-5" />
+                <span>{t('navCitizenLogin')}</span>
+              </Link>
+            )}
+          </div>
         </div>
       )}
     </header>

@@ -5,6 +5,7 @@ Covers all 7 core scenarios, edge cases (missing GPS, short descriptions, DB err
 FastAPI endpoints (/api/complaints/check-duplicate & ?check_duplicate=true), and WhatsApp flow.
 """
 import copy
+import re
 from datetime import datetime
 from unittest.mock import patch, MagicMock
 import pytest
@@ -16,6 +17,7 @@ from backend.app.services.duplicate_service import (
     duplicate_service,
     haversine_distance_metres,
 )
+from backend.app.services.email_service import get_email_outbox
 
 client = TestClient(app)
 
@@ -221,9 +223,21 @@ def test_scenario_5_and_7_submit_new_and_confirm_different_incident(isolated_com
     assert no_dup.json()["duplicate_found"] is False
 
     # Enforce check_duplicate=true on POST /api/complaints blocks without confirmation
+    r_req = client.post(
+        "/api/auth/citizen/request-otp",
+        json={"mode": "register", "email": "kiran.rao.dup@gmail.com", "full_name": "Kiran Rao", "phone": "+919845112233"},
+    )
+    assert r_req.status_code == 200
+    otp_match = re.search(r"\b(\d{6})\b", get_email_outbox()[-1]["text"])
+    assert otp_match
+    r_ver = client.post("/api/auth/citizen/verify-otp", json={"email": "kiran.rao.dup@gmail.com", "otp": otp_match.group(1)})
+    assert r_ver.status_code == 200
+    cit_headers = {"Authorization": f"Bearer {r_ver.json()['access_token']}"}
+
     with patch("backend.app.services.complaint_service.get_db", return_value=None):
         conflict_resp = client.post(
             "/api/complaints?check_duplicate=true",
+            headers=cit_headers,
             json={
                 "citizen_name": "Kiran Rao",
                 "citizen_phone": "+919845112233",
@@ -244,6 +258,7 @@ def test_scenario_5_and_7_submit_new_and_confirm_different_incident(isolated_com
         # Scenario 7: Citizen confirms different incident -> succeeds & gets unique tracking ID
         confirm_resp = client.post(
             "/api/complaints?check_duplicate=true",
+            headers=cit_headers,
             json={
                 "citizen_name": "Kiran Rao",
                 "citizen_phone": "+919845112233",
@@ -515,5 +530,46 @@ def test_admin_and_officer_per_complaint_duplicate_check(isolated_complaints):
             assert client.get("/api/complaints/dup-test-006/duplicate-check").status_code == 403
         finally:
             app.dependency_overrides.pop(get_optional_admin, None)
+
+
+def test_short_exact_phrase_and_arbitrary_map_pin(isolated_complaints):
+    """Verify arbitrary (non-default) GPS coordinates and short valid 10+ char phrases like 'not working' match exact duplicates."""
+    isolated_complaints["complaints"].append({
+        "id": "dup-test-007",
+        "tracking_id": "GS-2026-9007",
+        "citizen_name": "Test User",
+        "citizen_phone": "+919999000007",
+        "category": "Streetlight issues",
+        "ai_category": "Streetlight issues",
+        "description": "not working",
+        "village_name": "Kuthyaru",
+        "ward_number": "Ward 1",
+        "address": "Main Cross",
+        "latitude": 13.2584079,
+        "longitude": 74.7336440,
+        "source": "web",
+        "status": "Submitted",
+        "priority": "Medium",
+        "created_at": datetime.utcnow().isoformat(),
+        "updated_at": datetime.utcnow().isoformat(),
+    })
+
+    # Same arbitrary non-default pin + exact phrase 'not working' -> duplicate_found=True
+    resp = client.post(
+        "/api/complaints/check-duplicate",
+        json={
+            "category": "Streetlight issues",
+            "description": "not working",
+            "latitude": 13.2584079,
+            "longitude": 74.7336440,
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["duplicate_found"] is True
+    assert data["similarity_score"] == 1.0
+    assert data["distance_in_metres"] == 0.0
+    assert data["matching_complaints"][0]["tracking_id"] == "GS-2026-9007"
+
 
 

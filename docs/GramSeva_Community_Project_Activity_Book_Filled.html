@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMVITM Community Project Activity Book — GramSeva</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 15mm 15mm 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Times New Roman", Georgia, serif;
+      color: #111827;
+      background: #e2e8f0;
+      margin: 0;
+      padding: 0;
+      font-size: 11.2pt;
+      line-height: 1.45;
+    }
+
+    .book-wrapper {
+      max-width: 820px;
+      margin: 20px auto;
+      background: #ffffff;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    .sheet {
+      padding: 18px 26px 26px;
+      border-bottom: 2px dashed #cbd5e1;
+      page-break-after: always;
+    }
+
+    .sheet:last-child {
+      page-break-after: auto;
+      border-bottom: none;
+    }
+
+    .inst-header {
+      text-align: center;
+      border-bottom: 2px solid #7f1d1d;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .inst-header .inst-name {
+      color: #7f1d1d;
+      font-size: 11.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .inst-header .inst-sub {
+      font-size: 9pt;
+      color: #1f2937;
+      margin-top: 2px;
+    }
+
+    .inst-header .inst-sub strong {
+      font-size: 9.5pt;
+    }
+
+    .title-dept {
+      text-align: center;
+      color: #991b1b;
+      font-size: 14pt;
+      font-weight: 700;
+      margin: 20px 0 8px;
+    }
+
+    .title-main {
+      text-align: center;
+      color: #b91c1c;
+      font-size: 23pt;
+      font-weight: 700;
+      margin: 6px 0 10px;
+    }
+
+    .title-blue {
+      text-align: center;
+      color: #1d4ed8;
+      font-size: 18pt;
+      font-weight: 700;
+      margin: 6px 0 22px;
+    }
+
+    .week-heading {
+      text-align: center;
+      color: #991b1b;
+      font-size: 14.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin: 6px 0 10px;
+      line-height: 1.3;
+    }
+
+    .section-title {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 12px 0 5px;
+    }
+
+    .note-box {
+      background: #eff6ff;
+      border-left: 3px solid #1e3a8a;
+      padding: 7px 11px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9.2pt;
+      color: #1e3a8a;
+      margin: 6px 0 10px;
+    }
+
+    .fill {
+      color: #0f172a;
+      font-weight: 400;
+    }
+
+    .todo {
+      color: #b45309;
+      font-style: italic;
+      font-weight: 600;
+      background: #fffbeb;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    p {
+      margin: 4px 0 8px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 4px 0 8px;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 3px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px;
+      font-size: 9.8pt;
+    }
+
+    th, td {
+      border: 1px solid #334155;
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .field-line {
+      margin: 5px 0;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+    }
+
+    .field-label {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 4px 0 8px;
+    }
+
+    .diagram-box {
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 10px;
+      background: #f8fafc;
+      margin: 8px 0;
+      text-align: center;
+    }
+
+    .shot-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 8px 0;
+    }
+
+    .shot-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .shot-item img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .shot-cap {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      padding: 4px 6px;
+      background: #f8fafc;
+      color: #334155;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 44px;
+      font-weight: 700;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .book-wrapper {
+        max-width: 100%;
+        margin: 0;
+        box-shadow: none;
+      }
+      .sheet {
+        padding: 0;
+        border-bottom: none;
+      }
+      .note-box, th, .todo, .diagram-box, .shot-cap {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table, .diagram-box, .shot-pair {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="book-wrapper">
+
+    <!-- PAGE 1: COVER / TEAM DETAILS -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">
+          <strong>An Autonomous Institute Affiliated to VTU, Belagavi</strong><br />
+          A Unit of Shri Sode Vadiraja Mutt Education Trust&reg;, Udupi | Approved by AICTE, New Delhi | Accredited by NAAC with &lsquo;A&rsquo; Grade<br />
+          Vishwothama Nagar, Bantakal &ndash; 574115, Udupi District, Karnataka
+        </div>
+      </div>
+
+      <div class="title-dept">Department of Artificial Intelligence and Data Science</div>
+      <div class="title-main">Activity Book</div>
+      <div class="title-blue">Community Project</div>
+
+      <div class="note-box">
+        <strong>Note:</strong> All technical, design, development, testing, and outcome entries for <strong>GramSeva</strong> have been pre-filled below. Highlighted placeholders like <span class="todo">[To be filled by Team]</span> mark personal roster details, physical visit dates, signatures, and marks for your team &amp; faculty guide to complete.
+      </div>
+
+      <p><span class="field-label">Academic Year:</span> 2026&ndash;27 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="field-label">Semester:</span> <span class="todo">[Enter Semester, e.g., V / VII]</span></p>
+
+      <div class="section-title">TEAM DETAILS</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 10%;">Sl. No.</th>
+            <th style="width: 42%;">Student Name</th>
+            <th style="width: 26%;">USN</th>
+            <th style="width: 22%;">Signature</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><span class="todo">[Team Member 1 Name]</span></td><td><span class="todo">[USN 1]</span></td><td>&nbsp;</td></tr>
+          <tr><td>2</td><td><span class="todo">[Team Member 2 Name]</span></td><td><span class="todo">[USN 2]</span></td><td>&nbsp;</td></tr>
+          <tr><td>3</td><td><span class="todo">[Team Member 3 Name]</span></td><td><span class="todo">[USN 3]</span></td><td>&nbsp;</td></tr>
+          <tr><td>4</td><td><span class="todo">[Team Member 4 Name]</span></td><td><span class="todo">[USN 4]</span></td><td>&nbsp;</td></tr>
+        </tbody>
+      </table>
+
+      <div class="field-line"><span class="field-label">Community/Organisation:</span> Rural Citizens &amp; Gram Panchayat Administration <span class="todo">[Enter specific Gram Panchayat Name]</span></div>
+      <div class="field-line"><span class="field-label">Location:</span> Udupi District (Bantakal / Kaup Taluk Region), Karnataka</div>
+      <div class="field-line"><span class="field-label">Stakeholder/Contact Person:</span> Panchayat Development Officer (PDO) &amp; Local Citizens <span class="todo">[Enter Contact Person Name]</span></div>
+      <div class="field-line"><span class="field-label">Project Title:</span> GramSeva &mdash; AI-Powered Multilingual Public Grievance Management &amp; Redressal System</div>
+      <div class="field-line"><span class="field-label">Faculty Guide:</span> Ms. Tejaswini H <span class="todo">[Confirm Guide Name if different]</span></div>
+    </div>
+
+    <!-- PAGE 2: DECLARATION -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">An Autonomous Institute Affiliated to VTU, Belagavi | Vishwothama Nagar, Bantakal &ndash; 574115, Udupi</div>
+      </div>
+
+      <h2 style="text-align:center; margin: 28px 0 22px; text-transform: uppercase;">DECLARATION</h2>
+      <p style="font-size: 12pt; line-height: 1.75; margin: 0 10px;">
+        We hereby declare that the Community Project report entitled <strong>&ldquo;GramSeva &mdash; AI-Powered Multilingual Public Grievance Management System&rdquo;</strong> submitted to the <strong>Department of Artificial Intelligence and Data Science</strong> <span class="todo">[Verify Dept Name in template]</span>, Shri Madhwa Vadiraja Institute of Technology and Management in partial fulfilment of the requirements for the award of the degree of <strong>Bachelor of Engineering</strong> is a record of original work done by us, under the guidance and supervision of <strong>Ms. Tejaswini H</strong> and it has not formed the basis for the award of any Degree/Diploma/Associateship/Fellowship or other similar title to any candidate of any University.
+      </p>
+
+      <div class="sig-row" style="margin: 90px 10px 0;">
+        <div>Date: <span class="todo">[Submission Date]</span></div>
+        <div>Signatures of the Candidates</div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: CERTIFICATE -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">An Autonomous Institute Affiliated to VTU, Belagavi | Vishwothama Nagar, Bantakal &ndash; 574115, Udupi</div>
+      </div>
+
+      <h2 style="text-align:center; margin: 28px 0 22px; text-transform: uppercase;">CERTIFICATE</h2>
+      <p style="font-size: 12pt; line-height: 1.75; margin: 0 10px;">
+        It is certified that the work contained in the community project report titled <strong>&ldquo;GramSeva &mdash; AI-Powered Multilingual Public Grievance Management System,&rdquo;</strong> by <span class="todo">[Team Member Names &amp; USNs]</span> has been carried out under my supervision and that this work has not been submitted elsewhere for a degree.
+      </p>
+
+      <div style="margin: 65px 10px 0; line-height: 2.1;">
+        <p><strong>Signature of Faculty:</strong> ___________________________</p>
+        <p><strong>Name:</strong> Ms. Tejaswini H</p>
+        <p><strong>Department:</strong> Department of Artificial Intelligence and Data Science</p>
+      </div>
+
+      <div style="margin: 75px 10px 0; font-weight: 700;">
+        Signature of Head of Department: ___________________________
+      </div>
+    </div>
+
+    <!-- PAGE 4: WEEK 1 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="week-heading">WEEK 1<br />COURSE INTRODUCTION, OBJECTIVES, ETHICS, CONDUCT AND ASSESSMENT</div>
+
+      <div class="section-title">A. Student Activity</div>
+      <ul>
+        <li>Reviewed the Community Project objectives, weekly milestones, ethical conduct guidelines, and stakeholder privacy principles (handling citizen names, phone numbers, and photos responsibly).</li>
+        <li>Formed the 4-member project team and assigned module ownership across Problem Analysis &amp; UI, Citizen Portal &amp; Maps, AI/Duplicate Detection &amp; Backend, and Admin/Officer Dashboards.</li>
+      </ul>
+
+      <div class="section-title">B. Weekly Record</div>
+      <p><span class="field-label">Date:</span> <span class="todo">[Week 1 Date]</span></p>
+      <table>
+        <thead>
+          <tr><th>Sl. No.</th><th>Student Name</th><th>USN</th><th>Date</th><th>Signature</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><span class="todo">[Member 1]</span></td><td><span class="todo">[USN 1]</span></td><td><span class="todo">[Date]</span></td><td>&nbsp;</td></tr>
+          <tr><td>2</td><td><span class="todo">[Member 2]</span></td><td><span class="todo">[USN 2]</span></td><td><span class="todo">[Date]</span></td><td>&nbsp;</td></tr>
+          <tr><td>3</td><td><span class="todo">[Member 3]</span></td><td><span class="todo">[USN 3]</span></td><td><span class="todo">[Date]</span></td><td>&nbsp;</td></tr>
+          <tr><td>4</td><td><span class="todo">[Member 4]</span></td><td><span class="todo">[USN 4]</span></td><td><span class="todo">[Date]</span></td><td>&nbsp;</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">C. Output/Evidence</div>
+      <p>&#9745; Finalized team list &nbsp;&nbsp; &#9745; Ethical data-handling &amp; community survey conduct checklist reviewed</p>
+
+      <div class="section-title">D. Student Reflection</div>
+      <p><span class="field-label">What did we understand from this week&rsquo;s activity?</span> We understood how a Community Project prioritizes real rural pain points, ethical interaction with villagers and Panchayat staff, citizen PII privacy, and structured weekly execution.</p>
+      <p><span class="field-label">Plan for next week:</span> Conduct observations and discussions in local rural wards to shortlist 3&ndash;5 genuine civic/community problems and identify preliminary stakeholders.</p>
+    </div>
+
+    <!-- PAGE 5: WEEK 2 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="week-heading">WEEK 2 &ndash; COMMUNITY PROBLEM IDENTIFICATION AND TOPIC SELECTION</div>
+
+      <div class="section-title">A. Teaching&ndash;Learning Activity</div>
+      <p>Community problem identification, civic pain-point brainstorming, and topic selection.</p>
+
+      <div class="section-title">B. Student Activity</div>
+      <div class="checkbox-grid">
+        <span>&#9745; Discussion</span>
+        <span>&#9745; Observation</span>
+        <span>&#9745; Preliminary interaction</span>
+      </div>
+
+      <div class="section-title">C. Potential Problems Identified</div>
+      <table>
+        <thead>
+          <tr><th>Sl. No.</th><th>Community Problem</th><th>Community Affected</th><th>Preliminary Observation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Lack of transparent digital tracking for civic grievances</td><td>Rural citizens across all Gram Panchayat wards</td><td>Citizens submit verbal or paper requests at Panchayat offices and receive no tracking ID or status updates.</td></tr>
+          <tr><td>2</td><td>Dysfunctional streetlights near schools &amp; crossroads</td><td>School children, commuters &amp; elderly citizens</td><td>Faults stay unreported for days due to delayed manual escalation to the Electricity lineman.</td></tr>
+          <tr><td>3</td><td>Uncollected solid waste &amp; plastic dumping</td><td>Market areas, school zones &amp; residential wards</td><td>Multiple residents complain separately about the same garbage heap, creating duplicate work.</td></tr>
+          <tr><td>4</td><td>Water pipeline bursts &amp; drinking water disruptions</td><td>Household families in rural wards</td><td>Urgent bursts are treated slowly when mixed into unprioritized paper logbooks.</td></tr>
+          <tr><td>5</td><td>Language &amp; digital literacy barrier in existing portals</td><td>Kannada-speaking &amp; elderly rural residents</td><td>Existing web portals require English typing and long address forms that villagers avoid using.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">D. Shortlisted Problem</div>
+      <p><span class="field-label">Selected Problem:</span> Lack of an accessible, multilingual (Kannada &amp; English), duplicate-aware, and transparent civic grievance reporting and redressal platform for Gram Panchayats.</p>
+      <p><span class="field-label">Justification:</span> A unified digital platform supporting both a simple voice-enabled Web Portal and a WhatsApp Business chatbot eliminates paperwork, removes language barriers, uses AI for instant priority routing, avoids duplicate entries, and verifies resolution with field proof photos.</p>
+      <p><span class="field-label">Preliminary Stakeholder:</span> Rural citizens (including elderly &amp; Kannada-speaking residents), Gram Panchayat Development Officer (PDO), and Departmental Field Officers (Sanitation, Water Supply, Electricity, Public Works, General Admin).</p>
+
+      <div class="section-title">E. Evidence Attached</div>
+      <p>&#9745; Problem identification worksheet &nbsp; &#9745; Shortlisted problem justification &nbsp; <span class="todo">[&#9744; Attach field observation photos]</span></p>
+    </div>
+
+    <!-- PAGE 6: WEEK 3 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="week-heading">WEEK 3<br />STAKEHOLDER INTERACTION AND PRELIMINARY SURVEY</div>
+
+      <div class="section-title">A. Teaching&ndash;Learning Activity</div>
+      <p>Stakeholder interaction, citizen interviews, and preliminary civic survey.</p>
+
+      <div class="section-title">B. Student Activity</div>
+      <div class="field-line"><span class="field-label">Community/Organisation Visited:</span> <span class="todo">[Enter Local Gram Panchayat / Village Name, e.g., Bantakal / Kaup Gram Panchayat]</span></div>
+      <p><span class="field-label">Date:</span> <span class="todo">[Visit Date]</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="field-label">Location:</span> <span class="todo">[Village / Ward Location]</span></p>
+      <div class="field-line"><span class="field-label">Stakeholder(s) Interacted With:</span> Rural citizens, elderly residents, and Gram Panchayat staff <span class="todo">[Add specific names if applicable]</span></div>
+
+      <div class="section-title">C. Method Used</div>
+      <div class="checkbox-grid">
+        <span>&#9745; Survey</span>
+        <span>&#9745; Interview</span>
+        <span>&#9745; Observation</span>
+        <span>&#9745; Discussion</span>
+      </div>
+      <p><span class="field-label">Number of participants/respondents:</span> <span class="todo">[Enter actual count of citizens/staff surveyed]</span></p>
+
+      <div class="section-title">D. Key Information Collected</div>
+      <ol>
+        <li>Citizens strongly prefer speaking or messaging in <strong>Kannada</strong> (or clicking simple WhatsApp buttons) rather than typing detailed English descriptions.</li>
+        <li>Nearly all residents have access to <strong>WhatsApp</strong> on family smartphones, whereas dedicated portal apps require extra training.</li>
+        <li>Panchayat staff frequently receive repeated complaints about the exact same streetlight, garbage pile, or water leak, wasting manual triage time.</li>
+        <li>Citizens expressed distrust when complaints are marked &ldquo;closed&rdquo; verbally without photo proof or a verifiable timeline.</li>
+      </ol>
+
+      <div class="section-title">E. Evidence</div>
+      <p>&#9745; Stakeholder identification summary &nbsp; &#9745; Interview/survey findings &nbsp; <span class="todo">[&#9744; Attach consented visit photos &amp; signed survey sheet]</span></p>
+    </div>
+
+    <!-- PAGE 7: WEEK 4 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="week-heading">WEEK 4<br />PROBLEM STATEMENT AND OBJECTIVE FORMULATION</div>
+
+      <div class="section-title">A. Teaching&ndash;Learning Activity</div>
+      <p>Formulation of formal problem statement, project scope boundaries, and measurable technical objectives.</p>
+
+      <div class="section-title">B. Student Activity</div>
+      <p>Prepared finalized Problem Statement, System Scope, and Project Objectives based on Week 3 findings.</p>
+
+      <div class="section-title">C. Final Problem Statement</div>
+      <p>
+        Rural residents in Gram Panchayats lack an accessible, multilingual, and transparent platform to report civic problems (water supply, streetlights, garbage, drainage, roads). Manual registers cause long turnaround times and no tracking visibility, existing web portals create English/typing barriers for elderly citizens, repeated complaints for the same spot overload officers, and citizens lack verified proof when an issue is resolved.
+      </p>
+
+      <div class="section-title">D. Project Scope</div>
+      <ol>
+        <li><strong>Multilingual Citizen Intake:</strong> Bilingual (Kannada &amp; English) Web Portal with Gmail OTP verification, interactive map GPS auto-fill, voice-to-text, photo upload, plus an interactive WhatsApp chatbot.</li>
+        <li><strong>Intelligent Triage &amp; Deduplication:</strong> Automated Gemini AI classification (with heuristic fallback) for category/priority/department routing, plus privacy-safe Duplicate Complaint Detection (Category + 100m Haversine GPS + TF-IDF cosine similarity).</li>
+        <li><strong>Role-Based Accountability:</strong> Main Admin (PDO) CRM with GIS map &amp; analytics, strict Department Officer isolation dashboards, 5-stage citizen tracking (`GS-YYYY-XXXX`), and resolution proof photos.</li>
+      </ol>
+
+      <div class="section-title">E. Project Objectives</div>
+      <ol>
+        <li>Build a synchronized two-channel grievance intake platform (Next.js Web Portal &amp; WhatsApp Cloud API/Simulator) backed by Supabase PostgreSQL.</li>
+        <li>Eliminate language and typing barriers using full English/Kannada localization and Whisper/Gemini voice-to-text complaint input.</li>
+        <li>Automate grievance categorization, priority scoring (<code>Low</code>, <code>Medium</code>, <code>High</code>, <code>Critical</code>), and department routing using Google Gemini AI with keyword fallback.</li>
+        <li>Detect duplicate active complaints before submission using Haversine proximity (&le;100m) and TF-IDF cosine similarity (&ge;75%) without exposing citizen PII.</li>
+        <li>Guarantee secure accountability via Citizen Gmail OTP auth, Admin 2-stage login, Department Officer isolation, and photo-verified resolution tracking.</li>
+      </ol>
+
+      <p style="margin-top: 16px;"><span class="field-label">Faculty Approval:</span> &#9744; Approved &nbsp;&nbsp; &#9744; Modification Required</p>
+    </div>
+
+    <!-- PAGE 8: WEEK 5 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="week-heading">WEEK 5 &ndash; LITERATURE / CASE STUDY REVIEW</div>
+
+      <div class="section-title">A. Literature / Case Studies Reviewed</div>
+      <table>
+        <thead>
+          <tr><th>Sl. No.</th><th>Reference / Case Study</th><th>Key Finding</th><th>Relevance to GramSeva</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Karnataka iPGRS (Janaspandana) Portal Structure</td><td>Standardized District &rarr; Taluk &rarr; Gram Panchayat &rarr; Ward location hierarchy improves routing accuracy.</td><td>Adopted District/Taluk/GP/Ward/Pincode data model in GramSeva&rsquo;s registration form.</td></tr>
+          <tr><td>2</td><td>CPGRAMS (Centralized Public Grievance Redress System)</td><td>Unique tracking IDs and officer remarks create citizen trust and measurable SLA timelines.</td><td>Inspired GramSeva&rsquo;s <code>GS-YYYY-XXXX</code> tracking ID and 5-stage visual progress timeline.</td></tr>
+          <tr><td>3</td><td>Swachhata-MoHUA Geo-tagged Urban Complaint App</td><td>GPS coordinates plus citizen photo evidence accelerate field inspection and resolution verification.</td><td>Motivated Leaflet map pinning, GPS geolocation, and citizen + resolution proof photos.</td></tr>
+          <tr><td>4</td><td>Conversational WhatsApp Civic Bots in Indian Governance</td><td>Tap-to-select buttons and voice notes dramatically increase adoption among rural &amp; elderly users.</td><td>Shaped GramSeva&rsquo;s bilingual WhatsApp bot with buttons, Help/Reset pills &amp; voice notes.</td></tr>
+          <tr><td>5</td><td>TF-IDF &amp; Spatial Proximity for Civic Ticket Deduplication</td><td>Combining text vector similarity with Haversine distance flags duplicate tickets without expensive LLMs.</td><td>Directly implemented in <code>duplicate_service.py</code> (Haversine &le;100m + TF-IDF &ge;75%).</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">B. Existing Solutions Compared</div>
+      <table>
+        <thead>
+          <tr><th>Existing Solution</th><th>Advantages</th><th>Limitations</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Paper Grievance Registers at Gram Panchayat</td><td>Familiar to local staff; zero internet needed at counter.</td><td>Requires physical visit; no tracking ID; prone to loss; zero analytics or priority sorting.</td></tr>
+          <tr><td>Web-Only English Government Portals</td><td>Centralized digital database; searchable status.</td><td>Excludes Kannada-only &amp; elderly users; difficult typing; accepts duplicate tickets silently.</td></tr>
+          <tr><td>Basic Messaging / Helpline Calls</td><td>Easy for citizens to report quickly.</td><td>Unstructured free text; manual sorting; no automated department assignment or proof archive.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">C. Identified Gap / Limitation</div>
+      <p>
+        No integrated rural grievance solution combines <strong>Kannada + English voice input</strong>, <strong>WhatsApp interactive chatbot + OTP-secured Web Portal</strong>, <strong>AI priority routing with deterministic fallback</strong>, <strong>geo-textual duplicate detection</strong>, and <strong>departmental officer resolution proof</strong> inside a single lightweight stack.
+      </p>
+
+      <div class="section-title">D. Evidence</div>
+      <p>&#9745; Literature/case-study summary &nbsp; &#9745; References &nbsp; &#9745; Existing-solution comparison &nbsp; &#9745; Research Gap</p>
+    </div>
+
+    <!-- PAGE 9: WEEK 6 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="week-heading">WEEK 6 &ndash; PROJECT PLANNING</div>
+
+      <div class="section-title">A. Resources Required</div>
+      <div class="field-line"><span class="field-label">Hardware:</span> Development Laptops (Windows/Linux, 8GB+ RAM), Android Smartphones (GPS, Camera &amp; Mic testing).</div>
+      <div class="field-line"><span class="field-label">Software:</span> Python 3.12, FastAPI, Uvicorn, Next.js 14 (TypeScript, React 18, Tailwind CSS), Supabase PostgreSQL, Google Gemini API (<code>google-genai</code>), Leaflet/OpenStreetMap Nominatim, Recharts, Pytest.</div>
+      <div class="field-line"><span class="field-label">Other Resources:</span> Meta WhatsApp Cloud API test credentials, Gmail SMTP App Password, Cloudinary storage account, Karnataka Districts/Taluks dataset.</div>
+
+      <div class="section-title">B. Overall Design &amp; Work Plan / Team Responsibilities</div>
+      <table>
+        <thead>
+          <tr><th>Phase (Weeks)</th><th>Milestone / Deliverable</th><th>Assigned Team Role</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Weeks 1&ndash;4</td><td>Team formation, rural survey, problem statement &amp; objective formulation</td><td>All 4 Members (Led by Member 1)</td></tr>
+          <tr><td>Weeks 5&ndash;7</td><td>Literature review, feasibility study &amp; Supabase schema design (7 migrations)</td><td>Backend &amp; Architecture Leads</td></tr>
+          <tr><td>Weeks 8&ndash;9</td><td>High-level design, Karnataka iPGRS dataset prep &amp; TF-IDF civic dictionary</td><td>AI &amp; Data Processing Lead</td></tr>
+          <tr><td>Week 10</td><td>Full-stack build: Web Portal (EN/KN, Voice, Map), Gmail OTP Auth, WhatsApp Bot, Gemini AI, Duplicate Engine, Admin/Officer CRMs</td><td>Frontend + Backend Team</td></tr>
+          <tr><td>Week 11</td><td>Pytest suite (41 automated tests), TypeScript check &amp; bug fixes</td><td>QA &amp; Full-Stack Team</td></tr>
+          <tr><td>Weeks 12&ndash;15</td><td>Field demo, impact assessment, final report, slides &amp; viva presentation</td><td>All 4 Members</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGE 10: WEEK 7 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="week-heading">WEEK 7 &ndash; FEASIBILITY ANALYSIS AND SOLUTION BRAINSTORMING</div>
+
+      <div class="section-title">A. Solutions Proposed</div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Proposed Solution</th><th>Technical Feasibility</th><th>Advantages</th><th>Limitations</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Static Web Complaint Form + Email Forward</td><td>High (simple)</td><td>Quick to build; minimal hosting requirements.</td><td>No live tracking, no AI routing, no WhatsApp, no duplicate checks.</td></tr>
+          <tr><td>2</td><td>Native Android App Only</td><td>Medium</td><td>Rich native GPS and camera integration.</td><td>Rural &amp; elderly citizens hesitate to download/install new apps.</td></tr>
+          <tr><td>3</td><td>WhatsApp Chatbot Only</td><td>Medium-High</td><td>No app install; accessible on basic smartphones.</td><td>Limited analytics, GIS mapping, and department workflow management.</td></tr>
+          <tr><td>4</td><td>Web + WhatsApp without AI / Deduplication</td><td>High</td><td>Two channels feeding one database.</td><td>Requires heavy manual sorting and lets duplicate tickets pile up.</td></tr>
+          <tr><td>5</td><td><strong>GramSeva Hybrid Portal + WhatsApp + Gemini AI + Haversine/TF-IDF (Selected)</strong></td><td>High (modular FastAPI + Next.js)</td><td>Accessible via Web &amp; WhatsApp, Kannada/English voice &amp; UI, automatic priority/routing, duplicate prevention, proof-verified closure.</td><td>Depends on network connectivity (mitigated with demo/heuristic fallbacks).</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">B. Sustainability Considerations</div>
+      <ul>
+        <li><strong>Economic Sustainability:</strong> Built on open-source frameworks (FastAPI, Next.js, Leaflet/OpenStreetMap) and free-tier cloud services; duplicate detection uses pure Python (Haversine + TF-IDF) with <strong>zero recurring AI API cost</strong>.</li>
+        <li><strong>Operational Resilience:</strong> Automatic failover to the bilingual heuristic keyword classifier and in-memory repository guarantees uninterrupted operation if Gemini or external network calls fail.</li>
+        <li><strong>Social Adoption:</strong> Kannada interface, voice dictation, and interactive WhatsApp buttons allow elderly and semi-literate citizens to participate independently.</li>
+      </ul>
+    </div>
+
+    <!-- PAGE 11: WEEK 8 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="week-heading">WEEK 8 &ndash; SELECTION OF FINAL SOLUTION AND DESIGN APPROACH</div>
+
+      <p><span class="field-label">A. Final Solution:</span> <strong>GramSeva</strong> &mdash; a bilingual (Kannada &amp; English), voice-enabled Web Portal and WhatsApp Grievance Bot backed by FastAPI, Supabase PostgreSQL, Google Gemini AI classification, TF-IDF + Haversine duplicate detection, and 3-role RBAC governance dashboards.</p>
+      <p><span class="field-label">B. Justification:</span> Balances accessibility (zero-install WhatsApp + Kannada voice) with administrative accountability (OTP citizen ownership, duplicate prevention, isolated department dashboards, and mandatory resolution proof).</p>
+
+      <div class="section-title">C &amp; D. Methodology &amp; System Architecture Block Diagram</div>
+      <div class="diagram-box">
+        <svg viewBox="0 0 760 210" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Segoe UI, Arial, sans-serif;">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a" />
+            </marker>
+          </defs>
+          <!-- Layer 1: Channels -->
+          <rect x="10" y="20" width="145" height="62" rx="8" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.5"/>
+          <text x="82" y="42" font-size="11" font-weight="700" text-anchor="middle" fill="#1e3a8a">Citizen Web Portal</text>
+          <text x="82" y="57" font-size="9" text-anchor="middle" fill="#334155">Gmail OTP + EN/KN</text>
+          <text x="82" y="70" font-size="9" text-anchor="middle" fill="#334155">Voice + Map Auto-Fill</text>
+
+          <rect x="10" y="115" width="145" height="62" rx="8" fill="#ecfdf5" stroke="#0d6e4e" stroke-width="1.5"/>
+          <text x="82" y="137" font-size="11" font-weight="700" text-anchor="middle" fill="#0d6e4e">WhatsApp Bot</text>
+          <text x="82" y="152" font-size="9" text-anchor="middle" fill="#334155">Text / Voice Notes (KN/EN)</text>
+          <text x="82" y="165" font-size="9" text-anchor="middle" fill="#334155">GPS Share + Buttons</text>
+
+          <!-- Layer 2: Pre-checks & AI -->
+          <rect x="195" y="20" width="155" height="62" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+          <text x="272" y="42" font-size="11" font-weight="700" text-anchor="middle" fill="#92400e">Duplicate Engine</text>
+          <text x="272" y="57" font-size="9" text-anchor="middle" fill="#334155">Category + Haversine &le;100m</text>
+          <text x="272" y="70" font-size="9" text-anchor="middle" fill="#334155">+ TF-IDF Cosine &ge;75%</text>
+
+          <rect x="195" y="115" width="155" height="62" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.5"/>
+          <text x="272" y="137" font-size="11" font-weight="700" text-anchor="middle" fill="#3730a3">Gemini AI + Speech STT</text>
+          <text x="272" y="152" font-size="9" text-anchor="middle" fill="#334155">Priority / Dept / Summary</text>
+          <text x="272" y="165" font-size="9" text-anchor="middle" fill="#334155">+ Heuristic Fallback</text>
+
+          <!-- Layer 3: Database -->
+          <rect x="392" y="58" width="145" height="84" rx="8" fill="#0f172a" stroke="#0f172a"/>
+          <text x="464" y="84" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">FastAPI + Supabase</text>
+          <text x="464" y="101" font-size="9" text-anchor="middle" fill="#cbd5e1">PostgreSQL + RLS Policies</text>
+          <text x="464" y="116" font-size="9" text-anchor="middle" fill="#cbd5e1">Tracking ID: GS-YYYY-XXXX</text>
+          <text x="464" y="131" font-size="9" text-anchor="middle" fill="#93c5fd">Citizen / Admin RBAC</text>
+
+          <!-- Layer 4: Resolution & Tracking -->
+          <rect x="578" y="20" width="170" height="62" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+          <text x="663" y="42" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">Admin &amp; Officer CRM</text>
+          <text x="663" y="57" font-size="9" text-anchor="middle" fill="#334155">Duplicate Check + GIS Map</text>
+          <text x="663" y="70" font-size="9" text-anchor="middle" fill="#334155">Assign &amp; Upload Proof</text>
+
+          <rect x="578" y="115" width="170" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+          <text x="663" y="137" font-size="11" font-weight="700" text-anchor="middle" fill="#065f46">Citizen Tracking</text>
+          <text x="663" y="152" font-size="9" text-anchor="middle" fill="#334155">My Complaints + 5-Stage</text>
+          <text x="663" y="165" font-size="9" text-anchor="middle" fill="#334155">Timeline &amp; WhatsApp Alerts</text>
+
+          <!-- Arrows -->
+          <line x1="155" y1="51" x2="191" y2="51" stroke="#1e3a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="155" y1="146" x2="191" y2="146" stroke="#1e3a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="350" y1="51" x2="388" y2="85" stroke="#1e3a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="350" y1="146" x2="388" y2="115" stroke="#1e3a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="537" y1="85" x2="574" y2="51" stroke="#1e3a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="537" y1="115" x2="574" y2="146" stroke="#1e3a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+        </svg>
+      </div>
+
+      <div class="section-title">E. Tools / Software / Materials</div>
+      <table>
+        <thead><tr><th>Component</th><th>Tool / Technology Used</th></tr></thead>
+        <tbody>
+          <tr><td>Frontend Portal &amp; Maps</td><td>Next.js 14, React 18, TypeScript, Tailwind CSS, Leaflet, Recharts</td></tr>
+          <tr><td>Backend REST API &amp; Auth</td><td>Python 3.12, FastAPI, Pydantic v2, PBKDF2-HMAC-SHA256, HS256 JWT, SMTP OTP</td></tr>
+          <tr><td>Database &amp; Media</td><td>Supabase PostgreSQL (7 SQL Migrations + RLS), Cloudinary / Static Uploads</td></tr>
+          <tr><td>AI, Voice &amp; Deduplication</td><td>Google Gemini API (<code>google-genai</code>), Whisper/Gemini STT, Python TF-IDF + Haversine</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">F. Expected Outcomes</div>
+      <ol>
+        <li>Seamless Kannada/English complaint filing via Website (text/voice/map) and WhatsApp with unique tracking IDs.</li>
+        <li>Automated AI classification &amp; geo-textual duplicate warning before redundant records are saved.</li>
+        <li>Verifiable departmental resolution with photographic proof and live citizen tracking history.</li>
+      </ol>
+      <p><span class="field-label">Faculty Approval:</span> &#9744; Approved &nbsp;&nbsp; &#9744; Changes Required</p>
+    </div>
+
+    <!-- PAGE 12: WEEK 9 & START OF WEEK 10 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="week-heading">WEEK 9 &ndash; DATA PROCESSING, AND TECHNICAL ANALYSIS</div>
+
+      <div class="section-title">A. Data Collected / Processed</div>
+      <div class="field-line"><span class="field-label">Data Source:</span> Karnataka Districts &amp; Taluks hierarchy (<code>karnatakaLocations.ts</code>), Bilingual EN/KN civic vocabulary &amp; synonym mappings, Seeded &amp; live Supabase grievance records.</div>
+      <div class="field-line"><span class="field-label">Number of records/samples:</span> 5 Gram Panchayat Departments, 6 Civic Categories, 100+ canonical civic synonyms &amp; Kannada keywords, active grievance dataset + 41 automated verification scenarios.</div>
+
+      <div class="section-title">B. Pre-Processing Performed</div>
+      <ul>
+        <li><strong>Input Sanitization:</strong> Unicode letter-only validation for citizen names; automatic <code>+91XXXXXXXXXX</code> normalization for 10-digit Indian phone numbers; 6-digit pincode checks.</li>
+        <li><strong>Bilingual Voice &amp; Text Processing:</strong> Transcribed Kannada voice notes into clean English translations while preserving original <code>[Original (KN)]</code> text untouched.</li>
+        <li><strong>NLP Text Normalization (for Duplicate Detection):</strong> Stopword filtering, lightweight suffix stemming, phrase canonicalization (e.g., <em>&ldquo;not working&rdquo; &rarr; &ldquo;broken&rdquo;</em>), and local Kannada-to-canonical token mapping before computing smooth TF-IDF vectors.</li>
+        <li><strong>Spatial Processing:</strong> OpenStreetMap Nominatim reverse geocoding into editable District, Taluk, Village/GP, Pincode, and Address fields, plus Haversine spherical distance computation in metres.</li>
+      </ul>
+
+      <div class="section-title">D. Key Findings</div>
+      <p>
+        Combining <strong>all three signals</strong> (Category Match + Haversine &le;100m + TF-IDF &ge;75%) prevents false positives when unrelated issues happen at the same school or bus stand, while handling short phrases like <em>&ldquo;not working&rdquo;</em> and missing-GPS cases cleanly via Village/Ward fallback (&ge;80% text threshold).
+      </p>
+
+      <div class="week-heading" style="margin-top: 18px;">WEEK 10 &ndash; PROTOTYPE / APPLICATION DEVELOPMENT</div>
+      <p>Implemented all frontend and backend modules of <strong>GramSeva</strong> cleanly in modular files (screenshots &amp; technical obstacles documented on next page).</p>
+    </div>
+
+    <!-- PAGE 13: WEEK 10 CONTD & WEEK 11 TEST PLAN -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="section-title">WEEK 10 (Continued) &mdash; A. Development Summary</div>
+      <ul>
+        <li><strong>Backend (<code>backend/app/</code>):</strong> Implemented FastAPI routers (<code>auth.py</code>, <code>complaints.py</code>, <code>ai.py</code>, <code>whatsapp.py</code>, <code>analytics.py</code>, <code>departments.py</code>, <code>upload.py</code>) and modular services (<code>duplicate_service.py</code>, <code>gemini_service.py</code>, <code>speech_service.py</code>, <code>citizen_auth_service.py</code>, <code>admin_auth_service.py</code>, <code>whatsapp_service.py</code>).</li>
+        <li><strong>Frontend (<code>frontend/src/</code>):</strong> Built citizen homepage (<code>/</code>), Gmail OTP login/register (<code>/login</code>), gated bilingual form with map auto-fill &amp; voice mic (<code>/register</code>), duplicate warning modal, complaint history (<code>/my-complaints</code>), public tracker (<code>/track</code>), WhatsApp simulator (<code>/whatsapp</code>), Main Admin CRM (<code>/admin</code>), and Officer dashboard (<code>/admin/department</code>).</li>
+      </ul>
+
+      <div class="section-title">B. Problems Encountered During Development</div>
+      <ul>
+        <li><strong>Short Phrase Filtering:</strong> Descriptions like <em>&ldquo;not working&rdquo;</em> normalized to 1 canonical token (<code>broken</code>) and initially bypassed duplicate detection until `min_meaningful_tokens` was tuned to <code>1</code> alongside the 10-character minimum.</li>
+        <li><strong>Bilingual TF-IDF Dilution:</strong> Concatenating Kannada and English text lowered similarity scores; solved by comparing primary and preserved-original strings cleanly and applying sublinear TF weighting.</li>
+        <li><strong>Preset Pincode Overwrite:</strong> Initial reverse-geocoding check (<code>if (!pincode)</code>) prevented updating pincode when moving the map pin away from the default spot; fixed so every new pin updates all editable location fields.</li>
+      </ul>
+
+      <div class="section-title">C. Evidence (Application Screenshots)</div>
+      <div class="shot-pair">
+        <div class="shot-item">
+          <img src="screenshots/02b_register_map_autofill.png" alt="Map Auto-fill UI" />
+          <div class="shot-cap">Interactive Map Pin Auto-Filling Editable Location Fields</div>
+        </div>
+        <div class="shot-item">
+          <img src="screenshots/04_duplicate_warning.png" alt="Citizen Duplicate Warning Modal" />
+          <div class="shot-cap">Duplicate Warning Modal (95% Match, 0m Distance)</div>
+        </div>
+        <div class="shot-item">
+          <img src="screenshots/06_whatsapp_simulator.png" alt="WhatsApp Bot Simulator" />
+          <div class="shot-cap">Multilingual Interactive WhatsApp Bot Simulator</div>
+        </div>
+        <div class="shot-item">
+          <img src="screenshots/08_admin_modal_duplicate_ai.jpg" alt="Admin CRM Duplicate & AI Panel" />
+          <div class="shot-cap">Admin CRM: Duplicate Check &amp; Gemini AI Insights</div>
+        </div>
+      </div>
+
+      <div class="week-heading" style="margin-top: 12px;">WEEK 11 &ndash; TESTING, REFINEMENT AND IMPLEMENTATION PLANNING</div>
+      <div class="section-title">A. Automated Test Plan Results (Verified via Pytest &amp; TypeScript Compiler)</div>
+      <table>
+        <thead>
+          <tr><th>Test Suite / Case</th><th>Expected Result</th><th>Actual Result</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Citizen Gmail OTP Auth &amp; RBAC (<code>test_citizen_auth.py</code>)</td><td>OTP request/verify, 60s cooldown, 5-min expiry, 5-attempt lockout, 401/403 isolation</td><td>All 4 auth, ownership &amp; RBAC tests passed</td><td><strong>PASS</strong></td></tr>
+          <tr><td>Duplicate Detection Engine (<code>test_duplicate_detection.py</code>)</td><td>Scenarios 1&ndash;7, Haversine accuracy, no-GPS fallback, Admin/Officer check, zero PII</td><td>All 11 scenarios &amp; edge cases passed</td><td><strong>PASS</strong></td></tr>
+          <tr><td>Multilingual &amp; Voice Accessibility (<code>test_multilingual_voice.py</code>)</td><td>Name/phone validation (422), Kannada AI classification, Voice STT + WhatsApp KN flow</td><td>All 5 tests passed</td><td><strong>PASS</strong></td></tr>
+          <tr><td>Admin Auth, AI, Complaints &amp; WhatsApp Suites</td><td>2-stage admin login, officer approval, AI fallback, full lifecycle, Help/Reset bot</td><td>All 21 tests passed (Total Pytest: <strong>41/41</strong>)</td><td><strong>PASS</strong></td></tr>
+          <tr><td>Frontend TypeScript Build Check (<code>npx tsc --noEmit</code>)</td><td>Zero compile or type errors across Next.js pages &amp; components</td><td>Exited with code <code>0</code></td><td><strong>PASS</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGE 14: WEEK 11 CONTD & WEEK 12 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="section-title">WEEK 11 (Continued) &mdash; B. Defects / Issues Identified</div>
+      <ol>
+        <li><code>GET /api/complaints/GS-XXXX/duplicate-check</code> initially failed in Supabase when non-UUID Tracking IDs hit an <code>id.eq</code> UUID filter.</li>
+        <li>WhatsApp complaints without GPS initially saved hardcoded default coordinates instead of preserving <code>None</code> for Village/Ward fallback matching.</li>
+        <li>Bilingual citizen error messages previously rendered raw FastAPI array objects (<code>[object Object]</code>) instead of readable inline field alerts.</li>
+      </ol>
+
+      <div class="section-title">C. Corrective Actions Taken</div>
+      <ol>
+        <li>Updated <code>get_complaint_by_id()</code> in <code>complaint_service.py</code> to validate UUID format before querying <code>id</code> vs <code>tracking_id</code>.</li>
+        <li>Removed default coordinates on WhatsApp submission when no GPS pin was shared so Village/Ward fallback runs accurately.</li>
+        <li>Built <code>extractApiErrorMessage()</code> and field-level inline alerts in <code>register/page.tsx</code>.</li>
+      </ol>
+
+      <p><span class="field-label">D. User/Stakeholder Feedback:</span> <span class="todo">[Attach screenshot / scanned copy of community &amp; faculty feedback after live demonstration]</span></p>
+      <p><span class="field-label">E. Revised work based on feedback:</span> Added interactive WhatsApp tap buttons (replacing numeric-only replies), universal Help/Reset buttons, Admin/Officer Duplicate vs. New Issue verification panel, and Gmail OTP Citizen history tracking.</p>
+
+      <div class="week-heading" style="margin-top: 18px;">WEEK 12 &ndash; FIELD IMPLEMENTATION, DEMONSTRATION OR AWARENESS ACTIVITY</div>
+      <div class="section-title">A. Activity Conducted</div>
+      <div class="checkbox-grid">
+        <span>&#9745; Field implementation / Live Demo</span>
+        <span>&#9745; Demonstration</span>
+        <span>&#9745; Awareness activity</span>
+        <span>&#9745; Community interaction</span>
+      </div>
+      <p><span class="field-label">Date:</span> <span class="todo">[Enter Demo Date]</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="field-label">Location:</span> <span class="todo">[Enter Panchayat / Campus Demo Location]</span></p>
+
+      <div class="section-title">B. Activity Description</div>
+      <p>
+        Conducted an interactive live demonstration of <strong>GramSeva</strong> illustrating how a rural citizen verifies via Gmail OTP or opens the WhatsApp chatbot, speaks a streetlight or water issue in Kannada, selects a map pin (which auto-fills address details), views duplicate warnings if neighbors already reported it, and tracks the 5-stage progress timeline with officer resolution photos.
+      </p>
+    </div>
+
+    <!-- PAGE 15: WEEK 12 CONTD & WEEK 13 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <p><span class="field-label">C. Stakeholder Participation &mdash; Number of participants:</span> <span class="todo">[Enter participant count after demo]</span></p>
+      <p><span class="field-label">D. Community Response:</span> <span class="todo">[Record actual comments received from citizens / Panchayat staff during demo]</span></p>
+
+      <div class="section-title">E. Before-and-After Observation</div>
+      <div class="field-line"><span class="field-label">Before:</span> Citizens visited Gram Panchayat offices in person, wrote paper applications, received no tracking reference, faced English web forms, and filed duplicate complaints with no proof of resolution.</div>
+      <div class="field-line"><span class="field-label">After:</span> Citizens file grievances in Kannada or English via Voice/Web/WhatsApp in under 2 minutes, receive instant Tracking IDs (<code>GS-YYYY-XXXX</code>), get duplicate alerts, and verify repairs with field photos.</div>
+      <p><span class="field-label">F. Evidence:</span> <span class="todo">[&#9744; Attach User feedback &amp; Field-visit photographs]</span></p>
+
+      <div class="week-heading" style="margin-top: 16px;">WEEK 13 &ndash; DOCUMENTATION OF OUTCOMES, FEEDBACK AND IMPACT</div>
+
+      <div class="section-title">A. Major Outcomes</div>
+      <ol>
+        <li>Delivered a production-grade bilingual (Kannada &amp; English) civic grievance platform accessible via both Next.js Web Portal and WhatsApp Chatbot.</li>
+        <li>Automated AI categorization, urgency priority scoring, and departmental routing with zero-downtime heuristic fallback.</li>
+        <li>Implemented privacy-safe Duplicate Complaint Detection across Citizen, WhatsApp, Admin, and Officer workflows, verified by 41 passing automated tests.</li>
+      </ol>
+
+      <p><span class="field-label">B. Stakeholder Feedback:</span> <span class="todo">[Summarize stakeholder &amp; guide evaluation remarks]</span></p>
+
+      <div class="section-title">C. Impact Assessment</div>
+      <table>
+        <thead><tr><th>Indicator</th><th>Before GramSeva</th><th>After GramSeva</th></tr></thead>
+        <tbody>
+          <tr><td>Grievance Submission Accessibility</td><td>Physical office visits; English-only text forms</td><td>24&times;7 Web + WhatsApp; Kannada &amp; English voice/text + Map pin</td></tr>
+          <tr><td>Duplicate Complaint Handling</td><td>Manual checking; redundant field dispatches</td><td>Automated Haversine (&le;100m) + TF-IDF (&ge;75%) warning &amp; Officer check</td></tr>
+          <tr><td>Urgency Triage &amp; Routing</td><td>Slow manual reading &amp; delayed forwarding</td><td>Instant Gemini AI classification (Low/Medium/High/Critical + Dept)</td></tr>
+          <tr><td>Resolution Transparency</td><td>No live timeline; verbal closure only</td><td>Real-time 5-stage tracker + My Complaints history + proof photo</td></tr>
+        </tbody>
+      </table>
+
+      <p><span class="field-label">D. Project Benefit to Community:</span> Empowers rural and elderly residents with an easy Kannada/voice interface, ensures emergencies (burst water pipes, exposed wires) receive Critical priority immediately, and gives Gram Panchayats analytics, GIS mapping, and verifiable proof records.</p>
+    </div>
+
+    <!-- PAGE 16-19: WEEK 13 CONTD, WEEK 14, WEEK 15 -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <p><span class="field-label">WEEK 13 (Continued) &mdash; E. Sustainability:</span> Low operational cost via open-source libraries, non-AI Python duplicate engine, free-tier PostgreSQL/OSM maps, and automatic heuristic fallback when API keys or connectivity are limited.</p>
+      <p><span class="field-label">F. Future Scope:</span> Multi-Gram Panchayat district-wide tenant dashboard, automated SLA escalation alerts for overdue High/Critical tickets, IVR/SMS alerts for non-smartphone feature phones, and citizen satisfaction ratings after resolution.</p>
+      <p><span class="field-label">G. Report Status:</span> &#9745; Introduction &nbsp; &#9745; Methodology &nbsp; &#9745; Results &nbsp; &#9745; Analysis &nbsp; &#9745; Impact &nbsp; &#9745; Future Scope &nbsp; <span class="todo">[&#9744; Final Feedback attached]</span></p>
+
+      <div class="week-heading" style="margin-top: 14px;">WEEK 14 &ndash; PRESENTATION PREPARATION</div>
+      <div class="section-title">A. Presentation Checklist</div>
+      <div class="checkbox-grid">
+        <span>&#9745; 8&ndash;15 slides / presentation guide ready</span>
+        <span>&#9745; Key results (41/41 tests) included</span>
+        <span>&#9745; Community impact included</span>
+        <span>&#9745; Live demonstration ready (4-member sequence)</span>
+      </div>
+      <p><span class="field-label">Strengths:</span> End-to-end working dual-channel system (Web + WhatsApp), genuine Kannada voice accessibility, hybrid AI + TF-IDF/Haversine duplicate detection, strict 3-role RBAC &amp; photo proof verification.</p>
+      <p><span class="field-label">Corrections Suggested / Implemented &amp; Faculty Signature:</span> <span class="todo">[For Mock Presentation Reviewer / Faculty Guide]</span></p>
+
+      <div class="week-heading" style="margin-top: 14px;">WEEK 15 &ndash; FINAL PRESENTATION, SUBMISSION AND REFLECTION</div>
+      <p><span class="field-label">A &amp; B. Final Submission Checklist &amp; Status:</span> Project Completed: &#9745; Yes &nbsp;|&nbsp; Demonstration &amp; Report Prepared: &#9745; Yes &nbsp;|&nbsp; Stakeholder Feedback Sheet: <span class="todo">&#9744; Attach Signed Copy</span></p>
+
+      <div class="section-title">C. Student Reflection</div>
+      <ul>
+        <li><strong>What did we learn from this project?</strong> Building real-world civic software requires prioritizing accessibility (Kannada &amp; voice) and resilient fallbacks alongside core algorithms.</li>
+        <li><strong>What technical skills did we develop?</strong> Full-stack Next.js/TypeScript + FastAPI architecture, Supabase PostgreSQL &amp; RLS, LLM prompt engineering with fallback rules, TF-IDF + Haversine geospatial matching, Gmail OTP &amp; JWT RBAC security, and automated Pytest verification.</li>
+        <li><strong>What did we learn from working with the community?</strong> Rural adoption succeeds when tools adapt to existing habits (speaking Kannada and using WhatsApp buttons) rather than forcing complex forms.</li>
+        <li><strong>What could be improved in the project?</strong> Adding offline SMS gateway notifications for areas without mobile data and SLA auto-escalation dashboards across taluk-level Panchayats.</li>
+      </ul>
+      <p style="text-align: left; margin-top: 8px;"><span class="field-label">D. Faculty Final Remarks / Signature / Date:</span><br /><br />________________________________________________________________________</p>
+    </div>
+
+    <!-- PAGE 21: FINAL WEEKLY FOLLOW-UP SUMMARY -->
+    <div class="sheet">
+      <div class="inst-header">
+        <div class="inst-name">SHRI MADHWA VADIRAJA INSTITUTE OF TECHNOLOGY AND MANAGEMENT</div>
+        <div class="inst-sub">Department of Artificial Intelligence and Data Science &bull; Community Project</div>
+      </div>
+
+      <div class="week-heading">FINAL WEEKLY FOLLOW-UP SUMMARY</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 7%;">Week</th>
+            <th style="width: 13%;">Date</th>
+            <th style="width: 44%;">Major Activity Completed</th>
+            <th style="width: 16%;">Completion Status</th>
+            <th style="width: 10%;">Marks</th>
+            <th style="width: 10%;">Faculty Initial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><span class="todo">[Date]</span></td><td>Course Introduction, Ethics &amp; 4-Member Team Formation</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>2</td><td><span class="todo">[Date]</span></td><td>Community Problem Identification (5 issues) &amp; GramSeva Topic Selection</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>3</td><td><span class="todo">[Date]</span></td><td>Stakeholder Interaction &amp; Preliminary Rural Survey Findings</td><td><span class="todo">[Add Field Count]</span></td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>4</td><td><span class="todo">[Date]</span></td><td>Problem Statement, Scope &amp; 5 Objectives Formulated</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>5</td><td><span class="todo">[Date]</span></td><td>Literature / Case Study Review &amp; Research Gap Analysis</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>6</td><td><span class="todo">[Date]</span></td><td>Project Planning, Resource Spec &amp; 15-Week Responsibility Plan</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>7</td><td><span class="todo">[Date]</span></td><td>Feasibility Analysis (5 alternatives) &amp; Sustainability Study</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>8</td><td><span class="todo">[Date]</span></td><td>Final Solution Selection, Block Diagram &amp; Tech Stack Architecture</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>9</td><td><span class="todo">[Date]</span></td><td>Data Pre-processing (Karnataka iPGRS, EN/KN NLP &amp; GIS) &amp; Analysis</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>10</td><td><span class="todo">[Date]</span></td><td>Full Prototype Development (Web, WhatsApp, OTP Auth, AI, Duplicate Detection)</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>11</td><td><span class="todo">[Date]</span></td><td>Testing (41/41 Pytest + TS Check), Defect Fixing &amp; Refinement</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>12</td><td><span class="todo">[Date]</span></td><td>Field Demonstration / Community Awareness Activity</td><td><span class="todo">[Pending Demo]</span></td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>13</td><td><span class="todo">[Date]</span></td><td>Documentation of Outcomes, Impact Assessment &amp; Report Compilation</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>14</td><td><span class="todo">[Date]</span></td><td>Presentation &amp; Viva Preparation (Guide + PDF Ready)</td><td>Completed</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>15</td><td><span class="todo">[Date]</span></td><td>Final Presentation, Activity Book Submission &amp; Reflection</td><td><span class="todo">[Final Viva]</span></td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>

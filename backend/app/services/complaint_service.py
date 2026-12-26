@@ -134,10 +134,10 @@ def _hydrate_complaint(record: Dict[str, Any]) -> ComplaintResponse:
 
 class ComplaintService:
 
-    async def create_complaint(self, data: ComplaintCreate) -> ComplaintResponse:
+    async def create_complaint(self, data: ComplaintCreate, citizen_id: Optional[str] = None) -> ComplaintResponse:
         """
         Creates a new grievance from web portal or API.
-        Runs Gemini AI classification automatically.
+        Runs Gemini AI classification automatically and binds citizen_id when authenticated.
         """
         tracking_id = get_next_tracking_id()
         complaint_id = str(uuid.uuid4())
@@ -178,6 +178,7 @@ class ComplaintService:
         record = {
             "id": complaint_id,
             "tracking_id": tracking_id,
+            "citizen_id": citizen_id,
             "citizen_name": data.citizen_name,
             "citizen_phone": data.citizen_phone,
             "category": data.category,
@@ -236,13 +237,15 @@ class ComplaintService:
                     # Fallback to inserting standard schema columns (full_address still carries structured data safely)
                     logger.warning(f"Supabase complaints direct insert notice ({e}), retrying with core columns...")
                     core_keys = {
-                        "id", "tracking_id", "citizen_name", "citizen_phone", "category", "description",
+                        "id", "tracking_id", "citizen_id", "citizen_name", "citizen_phone", "category", "description",
                         "village_name", "ward_number", "address", "latitude", "longitude", "source",
                         "status", "priority", "ai_category", "ai_priority", "ai_department", "ai_summary",
                         "ai_confidence", "ai_reviewed", "ai_overridden", "assigned_department_id",
                         "assigned_department_name", "assigned_officer_id", "assigned_officer_name",
                         "resolution_remarks", "rejection_reason", "resolved_at", "created_at", "updated_at"
                     }
+                    if "citizen_id" in err_str:
+                        core_keys.discard("citizen_id")
                     fallback_record = {k: v for k, v in record.items() if k in core_keys}
                     try:
                         sb.table("complaints").insert(fallback_record).execute()
@@ -303,6 +306,34 @@ class ComplaintService:
             store["attachments"].append(att)
 
         return _hydrate_complaint(record)
+
+    def get_complaints_by_citizen(self, citizen_id: str) -> List[ComplaintResponse]:
+        """
+        Returns strictly the complaints belonging to the authenticated citizen (citizen_id match),
+        ordered newest first.
+        """
+        if not citizen_id:
+            return []
+
+        sb = get_db()
+        if sb:
+            try:
+                res = (
+                    sb.table("complaints")
+                    .select("*")
+                    .eq("citizen_id", citizen_id)
+                    .order("created_at", desc=True)
+                    .execute()
+                )
+                if res.data is not None:
+                    return [_hydrate_complaint(c) for c in res.data]
+            except Exception as e:
+                logger.warning(f"Supabase live get_complaints_by_citizen failed: {e}. Falling back to demo store.")
+
+        store = get_demo_store()
+        mine = [c for c in store["complaints"] if c.get("citizen_id") == citizen_id]
+        mine.sort(key=lambda x: str(x.get("created_at", "")), reverse=True)
+        return [_hydrate_complaint(c) for c in mine]
 
     def get_complaints(
         self,
@@ -403,7 +434,17 @@ class ComplaintService:
         sb = get_db()
         if sb:
             try:
-                res = sb.table("complaints").select("*").or_(f"id.eq.{key},tracking_id.ilike.{key}").execute()
+                is_uuid = False
+                try:
+                    uuid.UUID(key)
+                    is_uuid = True
+                except ValueError:
+                    is_uuid = False
+
+                if is_uuid:
+                    res = sb.table("complaints").select("*").eq("id", key).execute()
+                else:
+                    res = sb.table("complaints").select("*").ilike("tracking_id", key).execute()
                 if res.data and len(res.data) > 0:
                     return _hydrate_complaint(res.data[0])
             except Exception as e:

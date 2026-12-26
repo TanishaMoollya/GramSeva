@@ -1,11 +1,26 @@
 """
 Unit and integration tests for Complaint Management API
 """
+import re
 import pytest
 from fastapi.testclient import TestClient
 from backend.app.main import app
+from backend.app.services.email_service import get_email_outbox
 
 client = TestClient(app)
+
+
+def _get_citizen_headers(email: str, full_name: str, phone: str) -> dict:
+    r_req = client.post(
+        "/api/auth/citizen/request-otp",
+        json={"mode": "register", "email": email, "full_name": full_name, "phone": phone},
+    )
+    assert r_req.status_code == 200
+    m = re.search(r"\b(\d{6})\b", get_email_outbox()[-1]["text"])
+    assert m
+    r_ver = client.post("/api/auth/citizen/verify-otp", json={"email": email, "otp": m.group(1)})
+    assert r_ver.status_code == 200
+    return {"Authorization": f"Bearer {r_ver.json()['access_token']}"}
 
 
 def test_health_check():
@@ -27,6 +42,7 @@ def test_list_departments():
 
 
 def test_submit_complaint_and_track():
+    headers = _get_citizen_headers("suresh.gowda@gmail.com", "Suresh Gowda", "+919876543210")
     payload = {
         "citizen_name": "Suresh Gowda",
         "citizen_phone": "+919876543210",
@@ -39,7 +55,7 @@ def test_submit_complaint_and_track():
         "longitude": 77.4521,
         "source": "web"
     }
-    response = client.post("/api/complaints", json=payload)
+    response = client.post("/api/complaints", json=payload, headers=headers)
     assert response.status_code == 201
     data = response.json()
     assert data["tracking_id"].startswith("GS-")

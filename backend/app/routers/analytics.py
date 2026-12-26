@@ -1,15 +1,17 @@
 """
 Analytics & Reporting API Router
 """
-from fastapi import APIRouter
+from typing import Optional, Dict, Any
+from fastapi import APIRouter, Depends
 from fastapi.responses import Response
+from backend.app.dependencies import get_optional_admin
 from backend.app.services.complaint_service import complaint_service
 
 router = APIRouter(prefix="/api/analytics", tags=["Analytics"])
 
 
 @router.get("/summary")
-def get_analytics_summary():
+def get_analytics_summary(current_admin: Optional[Dict[str, Any]] = Depends(get_optional_admin)):
     """
     Returns aggregated metrics and charts dataset for Recharts dashboard.
     """
@@ -17,7 +19,7 @@ def get_analytics_summary():
 
 
 @router.get("/export-csv")
-def export_complaints_csv():
+def export_complaints_csv(current_admin: Optional[Dict[str, Any]] = Depends(get_optional_admin)):
     """
     Exports all grievances as a downloadable CSV file.
     """
